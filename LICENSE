@@ -1,0 +1,34 @@
+# Proprietary License
+
+Copyright (c) 2025 Priyangshu Dutta. All Rights Reserved.
+
+## Terms and Conditions
+
+### 1. Viewing Rights
+You are permitted to view this source code for educational and evaluation purposes only.
+
+### 2. Restrictions
+You are **NOT** permitted to:
+- Copy, reproduce, or duplicate this code or any portion of it
+- Use this code or any derivative work in your own projects
+- Distribute, sublicense, or transfer this code to any third party
+- Use any animations, components, or design patterns from this repository
+- Create derivative works based on this code
+
+### 3. Protected Components
+The following components are considered proprietary intellectual property:
+- `ThanosText.tsx` - Particle dissolve text animation
+- `MusicButton.tsx` - Interactive music toggle with chat bubbles  
+- `confetti.ts` - Custom confetti cannon implementation
+- All custom animations and micro-interactions
+- The overall design system and visual identity
+
+### 4. Enforcement
+Any unauthorized use, reproduction, or distribution of this code may result in legal action.
+
+### 5. Contact
+For licensing inquiries or permission requests, contact: priyangshu713@gmail.com
+
+---
+
+**This is NOT open source software. All rights reserved.**

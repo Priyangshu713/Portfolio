@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://priyangshudutta.qzz.io/sitemap.xml
