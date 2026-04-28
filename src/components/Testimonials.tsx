@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { Quote, Star, Linkedin, MessageSquare, Sparkles } from 'lucide-react';
+import { Quote, Star, Linkedin, MessageSquare, Sparkles, X } from 'lucide-react';
 import { Testimonial } from '../data/testimonials';
 import { getVisibleTestimonials } from '../lib/testimonialStorage';
 import ThanosText from './ThanosText';
@@ -39,13 +39,15 @@ const getAccentHSL = (name: string) => {
 
 // ─── Testimonial Card ───────────────────────────────────────────────
 
-const TestimonialCard: React.FC<{ testimonial: Testimonial }> = ({ testimonial }) => {
+const TestimonialCard: React.FC<{ testimonial: Testimonial; onClick?: () => void }> = ({ testimonial, onClick }) => {
     const accentHue = getAccentHSL(testimonial.name);
 
     return (
         <motion.div
-            className="group relative flex flex-col h-full"
+            className="group relative flex flex-col h-full cursor-pointer"
             whileHover={{ y: -6 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={onClick}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
         >
             {/* Outer glow on hover */}
@@ -195,6 +197,151 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial }> = ({ testimonial }
     );
 };
 
+// ─── Expanded Testimonial Overlay ────────────────────────────────────
+
+const ExpandedTestimonial: React.FC<{ testimonial: Testimonial; onClose: () => void }> = ({ testimonial, onClose }) => {
+    const accentHue = getAccentHSL(testimonial.name);
+
+    // Close on Escape key
+    useEffect(() => {
+        const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', handler);
+        return () => window.removeEventListener('keydown', handler);
+    }, [onClose]);
+
+    return (
+        <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+        >
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-md" onClick={onClose} />
+
+            {/* Card */}
+            <motion.div
+                className="relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl backdrop-blur-2xl shadow-2xl will-change-transform"
+                style={{
+                    backgroundColor: 'var(--modal-glass-bg)',
+                    border: '1px solid var(--modal-glass-border)',
+                }}
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.97 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+                {/* Accent line */}
+                <div
+                    className="h-[3px] w-full rounded-t-2xl"
+                    style={{ background: `linear-gradient(90deg, hsla(${accentHue}, 80%, 55%, 0.9), hsla(${accentHue + 60}, 70%, 60%, 0.7), transparent)` }}
+                />
+
+                {/* Close button */}
+                <button
+                    onClick={onClose}
+                    className="absolute top-4 right-4 z-30 p-2 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition-all"
+                >
+                    <X size={20} />
+                </button>
+
+                <div className="p-6 sm:p-8">
+                    {/* Featured badge */}
+                    {testimonial.featured && (
+                        <div className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full text-[11px] font-bold shadow-lg shadow-amber-500/25 uppercase tracking-wider mb-4">
+                            <Star size={11} fill="currentColor" />
+                            Featured
+                        </div>
+                    )}
+
+                    {/* Stars */}
+                    {testimonial.rating && (
+                        <div className="flex gap-1 mb-5">
+                            {[...Array(5)].map((_, i) => (
+                                <Star
+                                    key={i}
+                                    size={20}
+                                    className={i < testimonial.rating!
+                                        ? 'text-amber-400 fill-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.5)]'
+                                        : 'text-gray-300 dark:text-gray-600'}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Quote icon */}
+                    <Quote size={32} className="mb-3 opacity-20 dark:opacity-30" style={{ color: `hsl(${accentHue}, 60%, 55%)` }} />
+
+                    {/* Full testimonial text */}
+                    <blockquote className="text-gray-800 dark:text-gray-200 text-base sm:text-lg leading-relaxed mb-8 italic">
+                        "{testimonial.content}"
+                    </blockquote>
+
+                    {/* Divider */}
+                    <div className="h-px w-full mb-6" style={{ background: `linear-gradient(90deg, transparent, hsla(${accentHue}, 40%, 60%, 0.25), transparent)` }} />
+
+                    {/* Author section */}
+                    <div className="flex items-center gap-4">
+                        {/* Avatar */}
+                        <div className="relative flex-shrink-0">
+                            {testimonial.image ? (
+                                <img
+                                    src={testimonial.image}
+                                    alt={testimonial.name}
+                                    className="w-14 h-14 rounded-full object-cover ring-2 ring-offset-2"
+                                    style={{
+                                        ['--tw-ring-color' as string]: `hsla(${accentHue}, 60%, 55%, 0.5)`,
+                                        ['--tw-ring-offset-color' as string]: 'var(--modal-glass-bg)',
+                                    }}
+                                />
+                            ) : (
+                                <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${getGradientColor(testimonial.name)} flex items-center justify-center text-white font-bold text-base shadow-lg`}>
+                                    {getInitials(testimonial.name)}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                                <h4 className="font-serif font-bold text-gray-900 dark:text-white text-base">{testimonial.name}</h4>
+                                {testimonial.linkedIn && (
+                                    <a
+                                        href={testimonial.linkedIn}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-500 hover:text-blue-400 transition-colors"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <Linkedin size={16} />
+                                    </a>
+                                )}
+                            </div>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">{testimonial.role}</p>
+                            <p className="text-sm font-medium" style={{ color: `hsl(${accentHue}, 55%, 50%)` }}>{testimonial.company}</p>
+                        </div>
+
+                        {/* Relationship pill */}
+                        {testimonial.relationship && (
+                            <span
+                                className="flex-shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider rounded-full border"
+                                style={{
+                                    color: `hsl(${accentHue}, 55%, 45%)`,
+                                    backgroundColor: `hsla(${accentHue}, 60%, 55%, 0.1)`,
+                                    borderColor: `hsla(${accentHue}, 60%, 55%, 0.25)`,
+                                }}
+                            >
+                                {testimonial.relationship}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </motion.div>
+        </motion.div>
+    );
+};
+
 // ─── Coming Soon State ──────────────────────────────────────────────
 
 const ComingSoonState: React.FC<{ isMusicPlaying: boolean; onOpenModal: () => void }> = ({ isMusicPlaying, onOpenModal }) => {
@@ -320,6 +467,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({ isMusicPlaying = false }) =
     const [titleRef, titleInView] = useInView({ triggerOnce: true, threshold: 0.5 });
     const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedTestimonial, setSelectedTestimonial] = useState<Testimonial | null>(null);
 
     // Load testimonials from storage
     useEffect(() => {
@@ -405,6 +553,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({ isMusicPlaying = false }) =
                                         <div key={`${testimonial.id}-${idx}`} className="w-[320px] md:w-[420px] flex-shrink-0">
                                             <TestimonialCard
                                                 testimonial={testimonial}
+                                                onClick={() => setSelectedTestimonial(testimonial)}
                                             />
                                         </div>
                                     ))}
@@ -432,6 +581,16 @@ const Testimonials: React.FC<TestimonialsProps> = ({ isMusicPlaying = false }) =
 
             {/* Testimonial Submission Modal */}
             <TestimonialModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+            {/* Expanded Testimonial Detail Overlay */}
+            <AnimatePresence>
+                {selectedTestimonial && (
+                    <ExpandedTestimonial
+                        testimonial={selectedTestimonial}
+                        onClose={() => setSelectedTestimonial(null)}
+                    />
+                )}
+            </AnimatePresence>
         </>
     );
 };
