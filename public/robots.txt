@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /assets/
 
+# Sitemap
 Sitemap: https://priyangshudutta.qzz.io/sitemap.xml
+
+# Host
+Host: https://priyangshudutta.qzz.io
