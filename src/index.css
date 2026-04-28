@@ -658,6 +658,171 @@ html[data-footer-style="accent"] .portfolio-footer .footer-text {
   }
 }
 
+/* ===== TESTIMONIAL SPEECH BUBBLE EXPAND ===== */
+.testimonial-expand-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.testimonial-expand-backdrop.active {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Speech bubble panel — macOS smooth open/close */
+.testimonial-expand-panel {
+  position: fixed;
+  z-index: 9999;
+  opacity: 0;
+  transform: scale(0.45) translateY(12px);
+  transform-origin: var(--bubble-origin, center bottom);
+  border-radius: 22px;
+  /* macOS-style smooth ease-out: no bounce, just elegant deceleration */
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+  overflow: visible;
+  box-shadow:
+    0 24px 80px rgba(0,0,0,0.2),
+    0 8px 24px rgba(0,0,0,0.12),
+    0 0 0 1px rgba(255,255,255,0.06);
+}
+.testimonial-expand-panel.active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+/* macOS close: slightly faster, smooth ease-in */
+.testimonial-expand-panel.closing {
+  opacity: 0;
+  transform: scale(0.45) translateY(12px);
+  transition:
+    opacity 0.35s cubic-bezier(0.4, 0, 1, 1),
+    transform 0.35s cubic-bezier(0.4, 0, 0.7, 0.2);
+}
+
+/* Comic speech bubble tail */
+.speech-bubble-tail {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  z-index: -1;
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.06));
+  /* Tail fades in with panel */
+  opacity: 0;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.testimonial-expand-panel.active .speech-bubble-tail {
+  opacity: 1;
+}
+.testimonial-expand-panel.closing .speech-bubble-tail {
+  opacity: 0;
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1);
+}
+.speech-bubble-tail svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Panel inner container — no scrollbar, SOLID backgrounds */
+.expand-panel-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.dark .expand-panel-inner {
+  background-color: #1e293b;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* macOS traffic light close button */
+.expand-close-btn {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff5f57;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
+}
+.expand-close-btn:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 8px rgba(255,95,87,0.5);
+}
+.expand-close-btn::before,
+.expand-close-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 1.5px;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.expand-close-btn:hover::before,
+.expand-close-btn:hover::after { opacity: 1; }
+.expand-close-btn::before { transform: translate(-50%,-50%) rotate(45deg); }
+.expand-close-btn::after  { transform: translate(-50%,-50%) rotate(-45deg); }
+
+/* Freeze marquee when expanded */
+.marquee-frozen {
+  animation-play-state: paused !important;
+}
+
+/* Clickable indicator icon */
+.card-clickable-indicator {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 20;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0,0,0,0.06);
+  opacity: 0.5;
+  transition: opacity 0.3s, transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+}
+.dark .card-clickable-indicator {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.15);
+}
+.group:hover .card-clickable-indicator,
+.card-clickable-indicator:hover {
+  opacity: 1;
+  transform: scale(1.1);
+  box-shadow: 0 2px 12px rgba(99,102,241,0.25);
+}
+
+/* Subtle pulse on the indicator */
+@keyframes indicator-ping {
+  0% { box-shadow: 0 0 0 0 rgba(99,102,241,0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(99,102,241,0); }
+  100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); }
+}
+.card-clickable-indicator::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  animation: indicator-ping 2.5s ease-out infinite;
+}
+
 /* Floating animation */
 .floating {
   animation: floating 6s ease-in-out infinite;
