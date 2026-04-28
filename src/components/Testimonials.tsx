@@ -334,7 +334,7 @@ const ExpandPanel: React.FC<{
     originRect: DOMRect | null;
     onClose: () => void;
 }> = ({ testimonial, originRect, onClose }) => {
-    const [phase, setPhase] = useState<'idle' | 'opening' | 'open' | 'closing'>('idle');
+    const [phase, setPhase] = useState<'idle' | 'opening' | 'open' | 'closing-up' | 'closing-down' | 'closing'>('idle');
 
     useEffect(() => {
         if (testimonial && originRect) {
@@ -347,8 +347,9 @@ const ExpandPanel: React.FC<{
         }
     }, [testimonial, originRect]);
 
-    const handleClose = useCallback(() => {
-        setPhase('closing');
+    const handleClose = useCallback((direction?: 'up' | 'down') => {
+        const cls = direction === 'up' ? 'closing-up' : direction === 'down' ? 'closing-down' : 'closing';
+        setPhase(cls);
         setTimeout(() => {
             onClose();
             setPhase('idle');
@@ -359,8 +360,23 @@ const ExpandPanel: React.FC<{
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && phase === 'open') handleClose();
         };
+        const onWheel = (e: WheelEvent) => {
+            if (phase === 'open') {
+                // Scroll down (deltaY > 0) → bubble flies UP; scroll up → flies DOWN
+                handleClose(e.deltaY > 0 ? 'up' : 'down');
+            }
+        };
+        const onScroll = () => {
+            if (phase === 'open') handleClose();
+        };
         window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        window.addEventListener('wheel', onWheel, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('wheel', onWheel);
+            window.removeEventListener('scroll', onScroll, true);
+        };
     }, [phase, handleClose]);
 
     if (!testimonial || !originRect) return null;
@@ -368,7 +384,7 @@ const ExpandPanel: React.FC<{
     const accentHue = getAccentHSL(testimonial.name);
     const isVisible = phase !== 'idle';
     const isOpen = phase === 'open';
-    const isClosing = phase === 'closing';
+    const isClosing = phase.startsWith('closing');
 
     const bw = Math.min(460, window.innerWidth - 32);
     const cardCenterX = originRect.left + originRect.width / 2;
@@ -395,11 +411,11 @@ const ExpandPanel: React.FC<{
         <>
             <div
                 className={`testimonial-expand-backdrop ${isOpen ? 'active' : ''}`}
-                onClick={handleClose}
+                onClick={() => handleClose()}
                 style={isClosing ? { background: 'rgba(0,0,0,0)' } : undefined}
             />
             <div
-                className={`testimonial-expand-panel ${isOpen ? 'active' : ''} ${isClosing ? 'closing' : ''}`}
+                className={`testimonial-expand-panel ${isOpen ? 'active' : ''} ${phase.startsWith('closing') ? phase : ''}`}
                 style={bubbleStyle}
             >
                 <div
@@ -416,7 +432,7 @@ const ExpandPanel: React.FC<{
 
                 <div className="expand-panel-inner">
                     <div className="flex items-center gap-2 px-4 py-2.5 border-b" style={{ borderColor: 'var(--testimonial-card-border)' }}>
-                        <button className="expand-close-btn" onClick={handleClose} aria-label="Close" />
+                        <button className="expand-close-btn" onClick={() => handleClose()} aria-label="Close" />
                         <div className="w-3 h-3 rounded-full bg-yellow-400 opacity-60" />
                         <div className="w-3 h-3 rounded-full bg-green-400 opacity-60" />
                         <span className="ml-2 text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate">
