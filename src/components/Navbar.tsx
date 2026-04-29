@@ -5,6 +5,7 @@ import { fireConfetti } from '../utils/confetti';
 import { applyTheme, applyExtendedTheme } from './ThemeProvider';
 import { fireThemeTransition } from './GlitchTransition';
 import { useMobileOptimizations } from '../hooks/useMobileOptimizations';
+import Logo from './Logo';
 
 const Navbar: React.FC = () => {
   const mobilePerf = useMobileOptimizations();
@@ -233,7 +234,7 @@ const Navbar: React.FC = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <img src={isDark ? "/logo-dark.png" : "/logo.png"} alt="Logo" className="h-14 w-auto object-contain" />
+              <Logo className="h-14 w-auto object-contain text-primary-500" />
             </motion.a>
 
             {/* Desktop Navigation */}

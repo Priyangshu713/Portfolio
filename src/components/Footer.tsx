@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
+import Logo from './Logo';
 
 const Footer: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -47,7 +48,7 @@ const Footer: React.FC = () => {
                 scrollToSection('home');
               }}
             >
-              <img src={isDarkMode ? "/logo-dark.png" : "/logo.png"} alt="Logo" className="h-10 w-auto object-contain" />
+              <Logo className="h-10 w-auto object-contain text-gray-900 dark:text-white" />
               <span className="font-serif text-xl font-bold">Priyangshu</span>
             </a>
             <p className="footer-text mt-2 max-w-md transition-colors duration-500">

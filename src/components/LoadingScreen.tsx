@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMobileOptimizations } from '../hooks/useMobileOptimizations';
+import Logo from './Logo';
 
 interface LoadingScreenProps {
   onLoadingComplete: () => void;
@@ -433,7 +434,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
                 >
-                  <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
+                  <Logo className="w-full h-full object-contain text-primary-500" />
                 </motion.div>
               </motion.div>
             </div>
