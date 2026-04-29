@@ -128,6 +128,17 @@ const Hero: React.FC<HeroProps> = ({
   const [isDisclaimerSnapping, setIsDisclaimerSnapping] = useState(false);
   const [disclaimerParticles, setDisclaimerParticles] = useState<{ id: number; x: number; y: number; size: number; color: string; offsetX: number; offsetY: number }[]>([]);
 
+  // Preload profile images for instant switching
+  useEffect(() => {
+    const preloadImage = (src: string) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    };
+    preloadImage('/asset/profile/Normal-profile.png');
+    preloadImage('/asset/profile/Cool-profile.png');
+  }, []);
+
   // Detect mobile on mount
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
