@@ -284,7 +284,7 @@
   }
 
   .btn-outline {
-    @apply border-2 border-primary-500 text-primary-500 hover:bg-primary-500 hover:text-white;
+    @apply border-2 border-primary-500 text-primary-500 hover:bg-primary-500 hover:text-white dark:border-primary-400 dark:text-primary-400 dark:hover:bg-primary-400 dark:hover:text-gray-900;
   }
 
   .section {
@@ -917,7 +917,7 @@ html[data-footer-style="accent"] .portfolio-footer .footer-text {
   right: 0;
   width: 100%;
   height: 100%;
-  background-color: #6366F1;
+  background-color: rgb(var(--primary-500));
   transform-origin: right;
   animation: text-reveal 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
 }

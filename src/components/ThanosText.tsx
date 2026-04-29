@@ -75,10 +75,10 @@ const ThanosText: React.FC<ThanosTextProps> = ({
                 x: Math.random() * rect.width,
                 y: Math.random() * rect.height,
                 size: 2 + Math.random() * 5,
-                // Green particles for Time Stone, pink for regular snap
+                // Green particles for Time Stone, accent color for regular snap
                 color: reversing
                     ? `rgba(34, 197, 94, ${0.5 + Math.random() * 0.5})` // Green
-                    : `rgba(99, 102, 241, ${0.5 + Math.random() * 0.5})`, // Pink
+                    : `rgba(var(--primary-500) / ${0.5 + Math.random() * 0.5})`, // Accent color
                 delay: (i / particleCount) * 0.4,
                 // Pre-calculate random offsets
                 offsetX: 80 + Math.random() * 60,
