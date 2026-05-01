@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Code2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Logo from './Logo';
 
 const Footer: React.FC = () => {
@@ -54,6 +55,13 @@ const Footer: React.FC = () => {
             <p className="footer-text mt-2 max-w-md transition-colors duration-500">
               Empowering smarter decisions through data analytics, insights, and visualization.
             </p>
+            <Link
+              to="/how-i-built-this"
+              className="inline-flex items-center gap-1.5 mt-3 text-xs font-medium text-primary-500 hover:text-primary-600 transition-colors uppercase tracking-wider"
+            >
+              <Code2 size={12} />
+              How I Built This Portfolio →
+            </Link>
           </div>
           
           <div className="flex flex-col items-center md:items-end">

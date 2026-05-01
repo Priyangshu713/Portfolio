@@ -11,11 +11,9 @@ export const getSetting = async (key: string): Promise<string | null> => {
             .from('portfolio_settings')
             .select('value')
             .eq('key', key)
-            .single();
+            .maybeSingle();
 
         if (error) {
-            // If strictly not found, it's not a real error, just return null
-            if (error.code === 'PGRST116') return null;
             console.error(`Error fetching setting ${key}:`, error);
             return null;
         }
@@ -54,7 +52,7 @@ export const setSetting = async (key: string, value: string): Promise<boolean> =
     try {
         const { error } = await supabase
             .from('portfolio_settings')
-            .upsert({ key, value });
+            .upsert({ key, value }, { onConflict: 'key' });
 
         if (error) throw error;
         return true;
@@ -70,7 +68,7 @@ export const updateMultipleSettings = async (settings: Record<string, string>): 
         
         const { error } = await supabase
             .from('portfolio_settings')
-            .upsert(updates);
+            .upsert(updates, { onConflict: 'key' });
 
         if (error) throw error;
         return true;

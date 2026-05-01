@@ -203,6 +203,16 @@ const AdminLayout: React.FC = () => {
                     <Music size={18} />
                     <span className="text-sm">Music Manager</span>
                 </Link>
+                <Link
+                    to="/admin/recruiter"
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${location.pathname.startsWith('/admin/recruiter')
+                        ? 'bg-primary-50 text-primary-600 font-medium'
+                        : 'text-gray-600 hover:bg-gray-50'
+                        }`}
+                >
+                    <Zap size={18} />
+                    <span className="text-sm">Recruiter Mode</span>
+                </Link>
             </div>
         </>
     );

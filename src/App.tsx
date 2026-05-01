@@ -35,6 +35,10 @@ const ThemeCustomizer = lazy(() => import('./pages/admin/ThemeCustomizer'));
 const ContactSocialManager = lazy(() => import('./pages/admin/ContactSocialManager'));
 const MusicManager = lazy(() => import('./pages/admin/MusicManager'));
 const ResumeTracking = lazy(() => import('./pages/admin/ResumeTracking'));
+const RecruiterModeManager = lazy(() => import('./pages/admin/RecruiterModeManager'));
+
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage'));
+const HowIBuiltThis = lazy(() => import('./pages/HowIBuiltThis'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Google Analytics Measurement ID
@@ -168,6 +172,18 @@ function App() {
                   <ArticlePage />
                 </>
               } />
+              <Route path="/case-study/:slug" element={
+                <>
+                  <CustomCursor />
+                  <CaseStudyPage />
+                </>
+              } />
+              <Route path="/how-i-built-this" element={
+                <>
+                  <CustomCursor />
+                  <HowIBuiltThis />
+                </>
+              } />
 
               {/* Admin Routes */}
               <Route path="/admin/login" element={<LoginPage />} />
@@ -201,6 +217,8 @@ function App() {
                     <Route path="contact-social" element={<ContactSocialManager />} />
                     <Route path="music" element={<MusicManager />} />
                     <Route path="messages" element={<MessageManager />} />
+                    <Route path="recruiter" element={<RecruiterModeManager />} />
+
                 </Route>
               </Route>
 

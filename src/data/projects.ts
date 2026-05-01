@@ -14,7 +14,8 @@ export const projects: Project[] = [
       { label: "Records", value: "10K+" },
       { label: "Visualizations", value: "6+" }
     ],
-    featured: true
+    featured: true,
+    caseStudySlug: 'sales-intelligence'
   },
   {
     id: 3,
@@ -29,7 +30,8 @@ export const projects: Project[] = [
       { label: "Accuracy", value: "93%" },
       { label: "Data Points", value: "505K+" }
     ],
-    featured: false
+    featured: false,
+    caseStudySlug: 'customer-churn'
   },
   {
     id: 2,

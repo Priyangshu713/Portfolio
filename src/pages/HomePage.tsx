@@ -1,4 +1,5 @@
 import React, { memo, useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import About from '../components/About';
@@ -13,6 +14,10 @@ import CustomCursor from '../components/CustomCursor';
 import MusicButton, { AudioFrequencyData } from '../components/MusicButton';
 import SectionDivider from '../components/SectionDivider';
 import GlitchTransition from '../components/GlitchTransition';
+
+import RecruiterSnapshot from '../components/RecruiterSnapshot';
+import RecruiterGateOverlay from '../components/RecruiterGateOverlay';
+import { RecruiterModeProvider, useRecruiterMode } from '../components/RecruiterModeContext';
 import { useScrollAnimations } from '../hooks/useScrollAnimations';
 
 // Memoize heavy sections to prevent re-renders on audio frequency updates
@@ -27,6 +32,7 @@ const MemoizedTestimonials = memo(Testimonials);
 const MemoizedContact = memo(Contact);
 const MemoizedFooter = memo(Footer);
 
+
 interface HomePageProps {
     isMusicPlaying: boolean;
     audioFrequency: AudioFrequencyData;
@@ -34,7 +40,8 @@ interface HomePageProps {
     setAudioFrequency: React.Dispatch<React.SetStateAction<AudioFrequencyData>>;
 }
 
-const HomePage: React.FC<HomePageProps> = ({
+/** Inner component that can use the RecruiterMode context */
+const HomePageContent: React.FC<HomePageProps> = ({
     isMusicPlaying,
     audioFrequency,
     setIsMusicPlaying,
@@ -43,6 +50,8 @@ const HomePage: React.FC<HomePageProps> = ({
     // Use generic scroll animations hook (IntersectionObserver)
     // This replaces the expensive scroll event listener
     useScrollAnimations();
+
+    const { isRecruiterMode } = useRecruiterMode();
 
     const [dividerStyle, setDividerStyle] = useState<string>('wave');
     const [showCursor, setShowCursor] = useState(true);
@@ -65,30 +74,62 @@ const HomePage: React.FC<HomePageProps> = ({
             {showCursor && <CustomCursor />}
             <GlitchTransition />
             <MemoizedNavbar />
-            <main>
-                {/* Hero needs high-frequency updates, so we don't memoize it */}
-                <Hero isMusicPlaying={isMusicPlaying} audioFrequency={audioFrequency} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('wave')} fromColor="#ffffff" toColor="#f9fafb" />}
-                <MemoizedAbout isMusicPlaying={isMusicPlaying} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('curve')} fromColor="#f9fafb" toColor="#ffffff" />}
-                <MemoizedSkills isMusicPlaying={isMusicPlaying} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('tilt')} fromColor="#f9fafb" toColor="#ffffff" />}
-                <MemoizedProjects isMusicPlaying={isMusicPlaying} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('wave')} fromColor="#ffffff" toColor="#f9fafb" />}
-                <MemoizedResearch isMusicPlaying={isMusicPlaying} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('curve')} fromColor="#f9fafb" toColor="#ffffff" />}
-                <MemoizedBlogs isMusicPlaying={isMusicPlaying} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('wave')} fromColor="#ffffff" toColor="#f9fafb" />}
-                <MemoizedTestimonials isMusicPlaying={isMusicPlaying} />
-                {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('tilt')} fromColor="#f9fafb" toColor="#ffffff" flip />}
-                <MemoizedContact isMusicPlaying={isMusicPlaying} />
-            </main>
+            <RecruiterGateOverlay />
+            <AnimatePresence mode="wait">
+                {isRecruiterMode ? (
+                    <motion.div
+                        key="recruiter"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.4 }}
+                    >
+                        <RecruiterSnapshot />
+                    </motion.div>
+                ) : (
+                    <motion.main
+                        key="full-portfolio"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        {/* Hero needs high-frequency updates, so we don't memoize it */}
+                        <Hero isMusicPlaying={isMusicPlaying} audioFrequency={audioFrequency} />
+                        {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('wave')} fromColor="#ffffff" toColor="#f9fafb" />}
+                        <MemoizedAbout isMusicPlaying={isMusicPlaying} />
+                        {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('curve')} fromColor="#f9fafb" toColor="#ffffff" />}
+                        <MemoizedSkills isMusicPlaying={isMusicPlaying} />
+                        {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('tilt')} fromColor="#f9fafb" toColor="#ffffff" />}
+                        <MemoizedProjects isMusicPlaying={isMusicPlaying} />
+
+                        <MemoizedResearch isMusicPlaying={isMusicPlaying} />
+                        {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('curve')} fromColor="#f9fafb" toColor="#ffffff" />}
+                        <MemoizedBlogs isMusicPlaying={isMusicPlaying} />
+                        {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('wave')} fromColor="#ffffff" toColor="#f9fafb" />}
+                        <MemoizedTestimonials isMusicPlaying={isMusicPlaying} />
+                        {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('tilt')} fromColor="#f9fafb" toColor="#ffffff" flip />}
+                        <MemoizedContact isMusicPlaying={isMusicPlaying} />
+                    </motion.main>
+                )}
+            </AnimatePresence>
             <MemoizedFooter />
-            <MusicButton
-                onMusicStateChange={setIsMusicPlaying}
-                onFrequencyUpdate={setAudioFrequency}
-            />
+            {!isRecruiterMode && (
+                <MusicButton
+                    onMusicStateChange={setIsMusicPlaying}
+                    onFrequencyUpdate={setAudioFrequency}
+                />
+            )}
         </>
+    );
+};
+
+/** Wrapper that provides the RecruiterMode context */
+const HomePage: React.FC<HomePageProps> = (props) => {
+    return (
+        <RecruiterModeProvider>
+            <HomePageContent {...props} />
+        </RecruiterModeProvider>
     );
 };
 

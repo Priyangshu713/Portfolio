@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { ExternalLink, Github, Zap, Star, ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import { ExternalLink, Github, Zap, Star, ChevronLeft, ChevronRight, Flame, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Project } from '../types';
 import { getVisibleProjects } from '../lib/projectStorage';
 import ThanosText from './ThanosText';
@@ -436,6 +437,17 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
                         ))}
                       </div>
                     </div>
+                    {/* Case Study Link */}
+                    {project.caseStudySlug && (
+                      <Link
+                        to={`/case-study/${project.caseStudySlug}`}
+                        className="inline-flex items-center gap-1.5 text-primary-500 hover:text-primary-600 font-medium mt-2 btn-dynamic"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <BookOpen size={16} />
+                        <span>Deep Dive Case Study →</span>
+                      </Link>
+                    )}
                   </div>
                 </div>
 
@@ -532,23 +544,36 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
                       <p className="text-gray-700 mb-6">
                         {projects.find(p => p.id === activeProject)?.description}
                       </p>
-                      <div className="flex space-x-4">
-                        <a
-                          href={projects.find(p => p.id === activeProject)?.link}
-                          className="btn btn-primary"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          View Live Demo
-                        </a>
-                        <a
-                          href={projects.find(p => p.id === activeProject)?.github}
-                          className="btn btn-outline"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          View Source Code
-                        </a>
+                      <div className="flex flex-col gap-3">
+                        <div className="flex space-x-4">
+                          <a
+                            href={projects.find(p => p.id === activeProject)?.link}
+                            className="btn btn-primary"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View Live Demo
+                          </a>
+                          <a
+                            href={projects.find(p => p.id === activeProject)?.github}
+                            className="btn btn-outline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View Source Code
+                          </a>
+                        </div>
+                        {/* Case Study Link */}
+                        {projects.find(p => p.id === activeProject)?.caseStudySlug && (
+                          <Link
+                            to={`/case-study/${projects.find(p => p.id === activeProject)?.caseStudySlug}`}
+                            className="flex items-center justify-center gap-1 w-full py-2 rounded-lg text-sm font-semibold text-primary-600 bg-primary-50 hover:bg-primary-100 transition-all"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <BookOpen size={16} />
+                            View Full Case Study →
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </>

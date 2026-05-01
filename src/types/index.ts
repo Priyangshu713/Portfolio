@@ -17,6 +17,7 @@ export interface Project {
   badge?: string; // Special label like "🔥 HOT", "NEW", etc.
   isVisible?: boolean; // Controls visibility on public portfolio (defaults to true)
   displayOrder?: number; // Custom ordering index for the admin panel
+  caseStudySlug?: string; // Links to a deep-dive case study page at /case-study/:slug
 }
 
 export interface Skill {

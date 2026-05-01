@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useScroll, useMotionValueEvent, useSpring, AnimatePresence } from 'framer-motion';
-import { Sun, Moon, Home, User, Zap, FolderKanban, BookOpen, PenTool, MessageSquare, Mail } from 'lucide-react';
+import { Sun, Moon, Home, User, Zap, FolderKanban, BookOpen, PenTool, MessageSquare, Mail, Eye, Layout } from 'lucide-react';
 import { fireConfetti } from '../utils/confetti';
 import { applyTheme, applyExtendedTheme } from './ThemeProvider';
 import { fireThemeTransition } from './GlitchTransition';
@@ -16,8 +16,45 @@ const Navbar: React.FC = () => {
   const [showProgress, setShowProgress] = useState(true);
   const [isDark, setIsDark] = useState(false);
   const [isAuto, setIsAuto] = useState(true);
+  const [showRecruiterTip, setShowRecruiterTip] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
+
+  // Triple-click logo on mobile to activate recruiter mode
+  const logoClickCount = useRef(0);
+  const logoClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleLogoClick = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    logoClickCount.current += 1;
+
+    if (logoClickTimer.current) clearTimeout(logoClickTimer.current);
+
+    if (logoClickCount.current >= 3) {
+      logoClickCount.current = 0;
+      // Dispatch recruiter mode toggle event
+      window.dispatchEvent(new CustomEvent('toggle-recruiter-mode'));
+      return;
+    }
+
+    logoClickTimer.current = setTimeout(() => {
+      // If not triple-click, normal behavior — scroll to home
+      if (logoClickCount.current < 3) {
+        scrollToSection('home');
+      }
+      logoClickCount.current = 0;
+    }, 400);
+  }, []);
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
+
+  // Show recruiter tip if URL has ?ref=recruiter
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('ref') === 'recruiter') {
+      const timer = setTimeout(() => setShowRecruiterTip(true), 1500);
+      const hideTimer = setTimeout(() => setShowRecruiterTip(false), 12000);
+      return () => { clearTimeout(timer); clearTimeout(hideTimer); };
+    }
+  }, []);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setIsScrolled(latest > 50);
@@ -223,19 +260,46 @@ const Navbar: React.FC = () => {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <motion.a
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('home');
-              }}
-              href="#home"
-              className="flex items-center space-x-2 cursor-pointer"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Logo className="h-14 w-auto object-contain text-primary-500" />
-            </motion.a>
+          <div className="flex justify-between items-center relative">
+            <div className="relative flex items-center">
+              <motion.a
+                onClick={handleLogoClick}
+                href="#home"
+                className="flex items-center space-x-2 cursor-pointer select-none relative z-10"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Logo className="h-14 w-auto object-contain text-primary-500" />
+              </motion.a>
+
+              <AnimatePresence>
+                {showRecruiterTip && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -20, scale: 0.8 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: -10, scale: 0.8 }}
+                    className="absolute left-full ml-4 top-1/2 -translate-y-1/2 w-64 p-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl flex gap-3 items-start pointer-events-none"
+                    style={{ zIndex: 100 }}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0 mt-0.5">
+                      <Zap size={14} className="text-primary-600 dark:text-primary-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-gray-900 dark:text-white">
+                        Hi Recruiter! 👋
+                      </p>
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                        Tap my logo <strong className="text-primary-500">3 times</strong> to unlock a special recruiter snapshot view.
+                      </p>
+                    </div>
+                    
+                    {/* Speech bubble tail */}
+                    <div className="absolute top-1/2 -left-[14px] -translate-y-1/2 w-0 h-0 border-y-[9px] border-y-transparent border-r-[13px] border-r-gray-200 dark:border-r-gray-700 -z-10" />
+                    <div className="absolute top-1/2 -left-3 -translate-y-1/2 w-0 h-0 border-y-[8px] border-y-transparent border-r-[12px] border-r-white dark:border-r-gray-900 drop-shadow-sm" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
@@ -259,6 +323,8 @@ const Navbar: React.FC = () => {
                   ></span>
                 </motion.a>
               ))}
+
+
               <motion.a
                 onClick={(e) => {
                   e.preventDefault();
