@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { getSetting } from '../lib/settingsStorage';
+import { getSetting, getAllSettings } from '../lib/settingsStorage';
 import { themes, typography, radius, glassPresets, animationPresets, backgroundStyles, backgroundColors, backgroundPatterns, sectionSpacing, shadowPresets, scrollBarColors, glitchIntensityPresets } from '../lib/themeConfig';
 
 interface ThemeProviderProps {
@@ -179,39 +179,42 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     useEffect(() => {
         const loadTheme = async () => {
             try {
+                // Fetch all settings at once to prevent connection pool blocking
+                const allSettings = await getAllSettings();
+
                 // Helper: use Supabase value, else localStorage, else default
-                const getVal = async (key: string, fallback: string) => {
-                    const supaVal = await getSetting(key);
+                const getVal = (key: string, fallback: string) => {
+                    const supaVal = allSettings[key];
                     if (supaVal) return supaVal;
                     return localStorage.getItem(key) || fallback;
                 };
 
                 // Fetch settings with proper fallback chain: Supabase → localStorage → hardcoded default
-                const colorThemeKey = await getVal('theme_color', 'indigo');
-                const fontThemeKey = await getVal('theme_font', 'modern');
-                const radiusKey = await getVal('theme_radius', 'rounded');
-                const glassKey = await getVal('theme_glass', 'subtle');
-                const animKey = await getVal('theme_animations', 'subtle');
-                let bgStyleKey = await getVal('theme_bg_style', 'light');
-                const bgColorKey = await getVal('theme_bg_color', 'slate');
-                const bgPatternKey = await getVal('theme_bg_pattern', 'dots');
-                const spacingKey = await getVal('theme_section_spacing', 'default');
-                const navbarStyle = await getVal('theme_navbar_style', 'floating');
-                const dividerStyle = await getVal('theme_divider_style', 'wave');
-                const scrollProgress = await getVal('theme_scroll_progress', 'true');
-                const customCursor = await getVal('theme_custom_cursor', 'true');
-                const buttonStyle = await getVal('theme_button_style', 'pill');
-                const shadowKey = await getVal('theme_shadow', 'subtle');
-                const scrollColor = await getVal('theme_scroll_color', 'accent');
-                const footerStyle = await getVal('theme_footer_style', 'dark');
-                const titleStyle = await getVal('theme_title_style', 'underline');
-                const heroLayout = await getVal('theme_hero_layout', 'default');
-                const loadingStyle = await getVal('theme_loading_style', 'default');
-                const transitionEffect = await getVal('theme_transition_effect', 'glitch');
-                const glitchIntensity = await getVal('theme_glitch_intensity', 'medium');
-                const darkColorKey = await getVal('theme_color_dark', colorThemeKey);
-                const bgColorDark = await getVal('theme_bg_color_dark', bgColorKey);
-                const bgPatternDark = await getVal('theme_bg_pattern_dark', bgPatternKey);
+                const colorThemeKey = getVal('theme_color', 'indigo');
+                const fontThemeKey = getVal('theme_font', 'modern');
+                const radiusKey = getVal('theme_radius', 'rounded');
+                const glassKey = getVal('theme_glass', 'subtle');
+                const animKey = getVal('theme_animations', 'subtle');
+                let bgStyleKey = getVal('theme_bg_style', 'light');
+                const bgColorKey = getVal('theme_bg_color', 'slate');
+                const bgPatternKey = getVal('theme_bg_pattern', 'dots');
+                const spacingKey = getVal('theme_section_spacing', 'default');
+                const navbarStyle = getVal('theme_navbar_style', 'floating');
+                const dividerStyle = getVal('theme_divider_style', 'wave');
+                const scrollProgress = getVal('theme_scroll_progress', 'true');
+                const customCursor = getVal('theme_custom_cursor', 'true');
+                const buttonStyle = getVal('theme_button_style', 'pill');
+                const shadowKey = getVal('theme_shadow', 'subtle');
+                const scrollColor = getVal('theme_scroll_color', 'accent');
+                const footerStyle = getVal('theme_footer_style', 'dark');
+                const titleStyle = getVal('theme_title_style', 'underline');
+                const heroLayout = getVal('theme_hero_layout', 'default');
+                const loadingStyle = getVal('theme_loading_style', 'default');
+                const transitionEffect = getVal('theme_transition_effect', 'glitch');
+                const glitchIntensity = getVal('theme_glitch_intensity', 'medium');
+                const darkColorKey = getVal('theme_color_dark', colorThemeKey);
+                const bgColorDark = getVal('theme_bg_color_dark', bgColorKey);
+                const bgPatternDark = getVal('theme_bg_pattern_dark', bgPatternKey);
 
                 // Clear legacy local storage preference to ensure time-awareness works immediately
                 localStorage.removeItem('user_theme_preference');
@@ -280,10 +283,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         );
 
         loadTheme().then(() => {
-            // Re-fetch and update cache for next time
+            // Re-fetch and update cache for next time by loading all settings once
             const keys = ['theme_color', 'theme_color_dark', 'theme_font', 'theme_radius', 'theme_glass', 'theme_animations', 'theme_bg_style', 'theme_bg_color', 'theme_bg_color_dark', 'theme_bg_pattern', 'theme_bg_pattern_dark', 'theme_section_spacing', 'theme_navbar_style', 'theme_divider_style', 'theme_scroll_progress', 'theme_custom_cursor', 'theme_button_style', 'theme_shadow', 'theme_scroll_color', 'theme_footer_style', 'theme_title_style', 'theme_hero_layout', 'theme_loading_style', 'theme_transition_effect', 'theme_glitch_intensity'];
-            keys.forEach(key => {
-                getSetting(key).then(val => {
+            getAllSettings().then(allSettings => {
+                keys.forEach(key => {
+                    const val = allSettings[key];
                     if (val) localStorage.setItem(key, val);
                 });
             });

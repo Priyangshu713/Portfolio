@@ -508,7 +508,9 @@ const RecruiterModeManager: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
                           <Clock size={10} className="text-gray-300" />
-                          <p className="text-xs text-gray-400">{new Date(visitor.timestamp).toLocaleString()}</p>
+                          <p className="text-xs text-gray-400">
+                            {`${new Date(visitor.timestamp).getDate().toString().padStart(2, '0')}/${(new Date(visitor.timestamp).getMonth() + 1).toString().padStart(2, '0')}/${new Date(visitor.timestamp).getFullYear()}, ${new Date(visitor.timestamp).toLocaleTimeString('en-US')}`}
+                          </p>
                         </div>
                       </div>
                       <div className="hidden md:block text-[10px] text-gray-300 max-w-[200px] truncate">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Palette, Type, Save, Check, RefreshCcw, Box, Layers, Zap, Image, LayoutGrid, Navigation, SplitSquareVertical, MousePointer2, ArrowUpDown, RotateCcw, Sparkles, Footprints, Heading, Layout, Loader, Smartphone } from 'lucide-react';
-import { getSetting, setSetting } from '../../lib/settingsStorage';
+import { getSetting, setSetting, getAllSettings } from '../../lib/settingsStorage';
 import { themes, ThemeColors, typography, radius, glassPresets, animationPresets, backgroundStyles, backgroundColors, backgroundPatterns, sectionSpacing, navbarStyles, dividerStyles, THEME_DEFAULTS, buttonStyles, shadowPresets, scrollBarColors, footerStyles, titleStyles, heroLayouts, loadingStyles, glitchIntensityPresets, transitionEffects, mobilePerformanceModes, MOBILE_PERF_DEFAULTS } from '../../lib/themeConfig';
 import { applyTheme, applyExtendedTheme } from '../../components/ThemeProvider';
 
@@ -66,33 +66,33 @@ const ThemeCustomizer: React.FC = () => {
     useEffect(() => {
         const loadSettings = async () => {
             try {
-                const [color, colorDark, font, rad, glass, anim, bgStyle, bgColor, bgColorDark, bgPattern, bgPatternDark, spacing, navbar, divider, scrollProg, cursor, btnStyle, shadow, scrollColor, footerStyle, titleStyle, heroLayout, loadingStyle, glitchEn, glitchInt] = await Promise.all([
-                    getSetting('theme_color'),
-                    getSetting('theme_color_dark'),
-                    getSetting('theme_font'),
-                    getSetting('theme_radius'),
-                    getSetting('theme_glass'),
-                    getSetting('theme_animations'),
-                    getSetting('theme_bg_style'),
-                    getSetting('theme_bg_color'),
-                    getSetting('theme_bg_color_dark'),
-                    getSetting('theme_bg_pattern'),
-                    getSetting('theme_bg_pattern_dark'),
-                    getSetting('theme_section_spacing'),
-                    getSetting('theme_navbar_style'),
-                    getSetting('theme_divider_style'),
-                    getSetting('theme_scroll_progress'),
-                    getSetting('theme_custom_cursor'),
-                    getSetting('theme_button_style'),
-                    getSetting('theme_shadow'),
-                    getSetting('theme_scroll_color'),
-                    getSetting('theme_footer_style'),
-                    getSetting('theme_title_style'),
-                    getSetting('theme_hero_layout'),
-                    getSetting('theme_loading_style'),
-                    getSetting('theme_transition_effect'),
-                    getSetting('theme_glitch_intensity')
-                ]);
+                const allSettings = await getAllSettings();
+                
+                const color = allSettings['theme_color'];
+                const colorDark = allSettings['theme_color_dark'];
+                const font = allSettings['theme_font'];
+                const rad = allSettings['theme_radius'];
+                const glass = allSettings['theme_glass'];
+                const anim = allSettings['theme_animations'];
+                const bgStyle = allSettings['theme_bg_style'];
+                const bgColor = allSettings['theme_bg_color'];
+                const bgColorDark = allSettings['theme_bg_color_dark'];
+                const bgPattern = allSettings['theme_bg_pattern'];
+                const bgPatternDark = allSettings['theme_bg_pattern_dark'];
+                const spacing = allSettings['theme_section_spacing'];
+                const navbar = allSettings['theme_navbar_style'];
+                const divider = allSettings['theme_divider_style'];
+                const scrollProg = allSettings['theme_scroll_progress'];
+                const cursor = allSettings['theme_custom_cursor'];
+                const btnStyle = allSettings['theme_button_style'];
+                const shadow = allSettings['theme_shadow'];
+                const scrollColor = allSettings['theme_scroll_color'];
+                const footerStyle = allSettings['theme_footer_style'];
+                const titleStyle = allSettings['theme_title_style'];
+                const heroLayout = allSettings['theme_hero_layout'];
+                const loadingStyle = allSettings['theme_loading_style'];
+                const glitchEn = allSettings['theme_transition_effect'];
+                const glitchInt = allSettings['theme_glitch_intensity'];
 
                 setCurrentColor(color || 'indigo');
                 setCurrentDarkColor(colorDark || color || 'indigo');
@@ -122,9 +122,8 @@ const ThemeCustomizer: React.FC = () => {
 
                 // Load mobile perf settings
                 const mobileKeys = Object.keys(MOBILE_PERF_DEFAULTS);
-                const mobileValues = await Promise.all(mobileKeys.map(k => getSetting(k)));
-                mobileKeys.forEach((key, i) => {
-                    const val = mobileValues[i] || MOBILE_PERF_DEFAULTS[key];
+                mobileKeys.forEach((key) => {
+                    const val = allSettings[key] || MOBILE_PERF_DEFAULTS[key as keyof typeof MOBILE_PERF_DEFAULTS];
                     switch (key) {
                         case 'mobile_perf_mode': setMobilePerfMode(val); break;
                         case 'mobile_disable_particles': setMobileDisableParticles(val); break;
