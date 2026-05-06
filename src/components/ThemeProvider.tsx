@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { getSetting, getAllSettings } from '../lib/settingsStorage';
+import { getAllSettings } from '../lib/settingsStorage';
 import { themes, typography, radius, glassPresets, animationPresets, backgroundStyles, backgroundColors, backgroundPatterns, sectionSpacing, shadowPresets, scrollBarColors, glitchIntensityPresets } from '../lib/themeConfig';
 
 interface ThemeProviderProps {
@@ -182,6 +182,15 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
                 // Fetch all settings at once to prevent connection pool blocking
                 const allSettings = await getAllSettings();
 
+                // Persist DB values to localStorage immediately so that
+                // Navbar toggles and other components read the correct values
+                // (critical for incognito where localStorage starts empty)
+                const cacheKeys = ['theme_color', 'theme_color_dark', 'theme_font', 'theme_radius', 'theme_glass', 'theme_animations', 'theme_bg_style', 'theme_bg_color', 'theme_bg_color_dark', 'theme_bg_pattern', 'theme_bg_pattern_dark', 'theme_section_spacing', 'theme_navbar_style', 'theme_divider_style', 'theme_scroll_progress', 'theme_custom_cursor', 'theme_button_style', 'theme_shadow', 'theme_scroll_color', 'theme_footer_style', 'theme_title_style', 'theme_hero_layout', 'theme_loading_style', 'theme_transition_effect', 'theme_glitch_intensity'];
+                cacheKeys.forEach(key => {
+                    const val = allSettings[key];
+                    if (val) localStorage.setItem(key, val);
+                });
+
                 // Helper: use Supabase value, else localStorage, else default
                 const getVal = (key: string, fallback: string) => {
                     const supaVal = allSettings[key];
@@ -282,16 +291,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
             localStorage.getItem('theme_glitch_intensity') || 'medium'
         );
 
-        loadTheme().then(() => {
-            // Re-fetch and update cache for next time by loading all settings once
-            const keys = ['theme_color', 'theme_color_dark', 'theme_font', 'theme_radius', 'theme_glass', 'theme_animations', 'theme_bg_style', 'theme_bg_color', 'theme_bg_color_dark', 'theme_bg_pattern', 'theme_bg_pattern_dark', 'theme_section_spacing', 'theme_navbar_style', 'theme_divider_style', 'theme_scroll_progress', 'theme_custom_cursor', 'theme_button_style', 'theme_shadow', 'theme_scroll_color', 'theme_footer_style', 'theme_title_style', 'theme_hero_layout', 'theme_loading_style', 'theme_transition_effect', 'theme_glitch_intensity'];
-            getAllSettings().then(allSettings => {
-                keys.forEach(key => {
-                    const val = allSettings[key];
-                    if (val) localStorage.setItem(key, val);
-                });
-            });
-        });
+        // Fetch from DB and apply — this also populates localStorage for the Navbar and other components
+        loadTheme();
     }, []);
 
     return (
