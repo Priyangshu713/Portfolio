@@ -212,21 +212,21 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
     }
   }, [progress, nameRevealed]);
 
-  // Progress simulation - starts fast, slows for name animation
+  // Progress simulation - fast but smooth
   useEffect(() => {
     const timer = setTimeout(() => {
       if (progress < 100) {
         setProgress(prev => {
-          // Fast start to reach 10% quickly, then slow down for name animation
+          // Reach 10% in one tick to trigger name reveal immediately
           const increment = prev < 10
-            ? Math.floor(Math.random() * 5) + 8  // Very fast: 8-12 to reach 10% quickly
-            : prev < 70
-              ? Math.floor(Math.random() * 3) + 2  // Slower: 2-4 during name reveal
-              : Math.floor(Math.random() * 5) + 3; // Normal: 3-7 after name
+            ? 12
+            : prev < 50
+              ? Math.floor(Math.random() * 6) + 5   // 5-10: brisk through name animation
+              : Math.floor(Math.random() * 8) + 8;  // 8-15: fast finish
           return Math.min(prev + increment, 100);
         });
       }
-    }, 150);
+    }, 80);
 
     return () => clearTimeout(timer);
   }, [progress]);
@@ -234,10 +234,10 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
   // Only allow exit after progress is 100% AND enough time for name animation
   useEffect(() => {
     if (progress >= 100) {
-      // Wait extra time to ensure name is fully visible
+      // Brief hold to let the user read the name
       const exitTimer = setTimeout(() => {
         setCanExit(true);
-      }, 1500); // 1.5 seconds after reaching 100%
+      }, 800);
 
       return () => clearTimeout(exitTimer);
     }
