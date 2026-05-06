@@ -120,22 +120,27 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                 {/* Company logo watermark — fades from top to bottom */}
                 {testimonial.companyLogo && (
                     <div
-                        className="absolute inset-0 z-[1] pointer-events-none overflow-hidden rounded-2xl flex items-start justify-center pt-6"
-                        style={{
-                            maskImage: 'linear-gradient(to bottom, black 0%, black 15%, transparent 55%)',
-                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 15%, transparent 55%)',
-                        }}
+                        className="absolute bottom-4 right-4 z-[2] pointer-events-none"
                     >
-                        <img
-                            src={testimonial.companyLogo}
-                            alt=""
-                            draggable={false}
-                            className="w-3/4 max-h-[60%] object-contain select-none"
+                        <div
+                            className="w-10 h-10 md:w-11 md:h-11 rounded-xl flex items-center justify-center backdrop-blur-md shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-110"
                             style={{
-                                opacity: testimonial.companyLogoOpacity ?? 0.08,
-                                filter: 'grayscale(100%)',
+                                backgroundColor: 'rgba(var(--primary-100) / 0.12)',
+                                border: `1.5px solid hsla(${accentHue}, 50%, 60%, 0.25)`,
+                                boxShadow: `0 4px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.1)`,
                             }}
-                        />
+                        >
+                            <img
+                                src={testimonial.companyLogo}
+                                alt={testimonial.company}
+                                draggable={false}
+                                className="w-6 h-6 md:w-7 md:h-7 object-contain select-none"
+                                style={{
+                                    opacity: testimonial.companyLogoOpacity ?? 0.7,
+                                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))',
+                                }}
+                            />
+                        </div>
                     </div>
                 )}
 

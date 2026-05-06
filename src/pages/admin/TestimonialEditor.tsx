@@ -27,7 +27,7 @@ const TestimonialEditor: React.FC = () => {
     const [featured, setFeatured] = useState(false);
     const [image, setImage] = useState('');
     const [companyLogo, setCompanyLogo] = useState('');
-    const [companyLogoOpacity, setCompanyLogoOpacity] = useState(0.08);
+    const [companyLogoOpacity, setCompanyLogoOpacity] = useState(0.7);
 
     // Load existing testimonial for editing
     useEffect(() => {
@@ -263,21 +263,21 @@ const TestimonialEditor: React.FC = () => {
                     <div>
                         <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
                             <Sparkles size={16} />
-                            Logo Watermark Opacity
+                            Logo Badge Opacity
                         </label>
                         <div className="flex items-center gap-4">
                             <input
                                 type="range"
-                                min="0.02"
-                                max="0.25"
-                                step="0.01"
+                                min="0.3"
+                                max="1"
+                                step="0.05"
                                 value={companyLogoOpacity}
                                 onChange={(e) => setCompanyLogoOpacity(parseFloat(e.target.value))}
                                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500"
                             />
                             <span className="text-sm font-mono text-gray-500 w-12 text-right">{(companyLogoOpacity * 100).toFixed(0)}%</span>
                         </div>
-                        <p className="text-xs text-gray-400 mt-1">Lower = more subtle. Logo fades from top to bottom of card.</p>
+                        <p className="text-xs text-gray-400 mt-1">Controls logo visibility inside the frosted glass badge.</p>
                     </div>
                 </div>
 
