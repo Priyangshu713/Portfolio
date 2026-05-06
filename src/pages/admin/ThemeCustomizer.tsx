@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Palette, Type, Save, Check, RefreshCcw, Box, Layers, Zap, Image, LayoutGrid, Navigation, SplitSquareVertical, MousePointer2, ArrowUpDown, RotateCcw, Sparkles, Footprints, Heading, Layout, Loader, Smartphone } from 'lucide-react';
-import { getSetting, setSetting, getAllSettings } from '../../lib/settingsStorage';
+import { getSetting, setSetting, getAllSettings, updateMultipleSettings } from '../../lib/settingsStorage';
 import { themes, ThemeColors, typography, radius, glassPresets, animationPresets, backgroundStyles, backgroundColors, backgroundPatterns, sectionSpacing, navbarStyles, dividerStyles, THEME_DEFAULTS, buttonStyles, shadowPresets, scrollBarColors, footerStyles, titleStyles, heroLayouts, loadingStyles, glitchIntensityPresets, transitionEffects, mobilePerformanceModes, MOBILE_PERF_DEFAULTS } from '../../lib/themeConfig';
 import { applyTheme, applyExtendedTheme } from '../../components/ThemeProvider';
 
@@ -193,7 +193,10 @@ const ThemeCustomizer: React.FC = () => {
                 mobile_audio_reactive_scale: mobileAudioScale,
             };
 
-            await Promise.all(Object.entries(settings).map(([key, val]) => setSetting(key, val)));
+            // Use a single batch upsert instead of 37 parallel individual requests
+            // (parallel requests overwhelm the proxy and silently fail, leaving no data in Supabase)
+            const saved = await updateMultipleSettings(settings);
+            if (!saved) throw new Error('Batch upsert failed');
 
             // Update localStorage for immediate reflection on reload
             Object.entries(settings).forEach(([key, val]) => localStorage.setItem(key, val));
