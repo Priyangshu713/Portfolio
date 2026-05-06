@@ -120,24 +120,24 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                 {/* Company logo badge — top right corner */}
                 {testimonial.companyLogo && (
                     <div
-                        className="absolute top-5 right-5 z-20 pointer-events-none"
+                        className="absolute top-4 right-16 z-20 pointer-events-none"
                     >
                         <div
-                            className="w-9 h-9 md:w-10 md:h-10 rounded-lg flex items-center justify-center backdrop-blur-md shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-110"
+                            className="w-11 h-11 md:w-12 md:h-12 rounded-xl flex items-center justify-center backdrop-blur-md shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-110"
                             style={{
-                                backgroundColor: 'rgba(var(--primary-100) / 0.12)',
-                                border: `1.5px solid hsla(${accentHue}, 50%, 60%, 0.25)`,
-                                boxShadow: `0 4px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.1)`,
+                                backgroundColor: 'rgba(var(--primary-100) / 0.15)',
+                                border: `1.5px solid hsla(${accentHue}, 50%, 60%, 0.3)`,
+                                boxShadow: `0 4px 12px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.12)`,
                             }}
                         >
                             <img
                                 src={testimonial.companyLogo}
                                 alt={testimonial.company}
                                 draggable={false}
-                                className="w-5 h-5 md:w-6 md:h-6 object-contain select-none"
+                                className="w-7 h-7 md:w-8 md:h-8 object-contain select-none"
                                 style={{
-                                    opacity: testimonial.companyLogoOpacity ?? 0.7,
-                                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))',
+                                    opacity: testimonial.companyLogoOpacity ?? 0.9,
+                                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.12))',
                                 }}
                             />
                         </div>
