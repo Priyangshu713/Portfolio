@@ -10,6 +10,8 @@ export interface Testimonial {
     relationship?: string; // e.g., "Manager", "Colleague", "Client", "Professor"
     featured?: boolean; // Mark as preferred/featured testimonial (shows first on mobile)
     isVisible?: boolean; // Controls visibility on public portfolio (defaults to true)
+    companyLogo?: string; // URL to company logo image (watermark behind card)
+    companyLogoOpacity?: number; // 0-1, max opacity of logo at top of card (default 0.08)
 }
 
 // Add your testimonials here when you receive them

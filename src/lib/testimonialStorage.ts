@@ -14,6 +14,8 @@ const rowToTestimonial = (row: Record<string, unknown>): Testimonial => ({
     relationship: row.relationship as string | undefined,
     featured: row.featured as boolean | undefined,
     isVisible: row.is_visible as boolean | undefined,
+    companyLogo: row.company_logo as string | undefined,
+    companyLogoOpacity: row.company_logo_opacity as number | undefined,
 });
 
 // Helper to convert Testimonial to DB row format
@@ -29,6 +31,8 @@ const testimonialToRow = (t: Partial<Omit<Testimonial, 'id'>>) => {
     if (t.relationship !== undefined) row.relationship = t.relationship;
     if (t.featured !== undefined) row.featured = t.featured;
     if (t.isVisible !== undefined) row.is_visible = t.isVisible;
+    if (t.companyLogo !== undefined) row.company_logo = t.companyLogo;
+    if (t.companyLogoOpacity !== undefined) row.company_logo_opacity = t.companyLogoOpacity;
     return row;
 };
 

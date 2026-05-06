@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Star, Save, Check, User, Briefcase, Building2, MessageSquare, Linkedin, Award } from 'lucide-react';
+import { ArrowLeft, Star, Save, Check, User, Briefcase, Building2, MessageSquare, Linkedin, Award, Sparkles } from 'lucide-react';
 import { Testimonial } from '../../data/testimonials';
 import { getTestimonialById, createTestimonial, updateTestimonial } from '../../lib/testimonialStorage';
 
@@ -26,6 +26,8 @@ const TestimonialEditor: React.FC = () => {
     const [relationship, setRelationship] = useState('');
     const [featured, setFeatured] = useState(false);
     const [image, setImage] = useState('');
+    const [companyLogo, setCompanyLogo] = useState('');
+    const [companyLogoOpacity, setCompanyLogoOpacity] = useState(0.08);
 
     // Load existing testimonial for editing
     useEffect(() => {
@@ -42,6 +44,8 @@ const TestimonialEditor: React.FC = () => {
                     setRelationship(testimonial.relationship || '');
                     setFeatured(testimonial.featured || false);
                     setImage(testimonial.image || '');
+                    setCompanyLogo(testimonial.companyLogo || '');
+                    setCompanyLogoOpacity(testimonial.companyLogoOpacity ?? 0.08);
                 }
                 setLoading(false);
             };
@@ -67,6 +71,8 @@ const TestimonialEditor: React.FC = () => {
             relationship: relationship || undefined,
             featured,
             image: image.trim() || undefined,
+            companyLogo: companyLogo.trim() || undefined,
+            companyLogoOpacity: companyLogo.trim() ? companyLogoOpacity : undefined,
             isVisible: true,
         };
 
@@ -236,6 +242,42 @@ const TestimonialEditor: React.FC = () => {
                             placeholder="https://example.com/photo.jpg (optional)"
                             className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         />
+                    </div>
+
+                    {/* Company Logo URL */}
+                    <div>
+                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                            <Building2 size={16} />
+                            Company Logo URL
+                        </label>
+                        <input
+                            type="url"
+                            value={companyLogo}
+                            onChange={(e) => setCompanyLogo(e.target.value)}
+                            placeholder="https://example.com/logo.png (optional watermark)"
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
+                        />
+                    </div>
+
+                    {/* Logo Opacity */}
+                    <div>
+                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                            <Sparkles size={16} />
+                            Logo Watermark Opacity
+                        </label>
+                        <div className="flex items-center gap-4">
+                            <input
+                                type="range"
+                                min="0.02"
+                                max="0.25"
+                                step="0.01"
+                                value={companyLogoOpacity}
+                                onChange={(e) => setCompanyLogoOpacity(parseFloat(e.target.value))}
+                                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500"
+                            />
+                            <span className="text-sm font-mono text-gray-500 w-12 text-right">{(companyLogoOpacity * 100).toFixed(0)}%</span>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">Lower = more subtle. Logo fades from top to bottom of card.</p>
                     </div>
                 </div>
 

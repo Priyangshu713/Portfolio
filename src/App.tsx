@@ -51,14 +51,8 @@ function App() {
     bass: 0, mid: 0, high: 0, average: 0
   });
 
-  useEffect(() => {
-    // Simulate loading time
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, []);
+  // Loading is now managed entirely by LoadingScreen's animation lifecycle.
+  // It calls handleLoadingComplete when name reveal + exit animations finish.
 
   // Console Easter Egg
   useEffect(() => {

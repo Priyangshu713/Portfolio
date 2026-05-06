@@ -117,6 +117,28 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                     <Quote size={56} className="text-gray-900 dark:text-white" />
                 </div>
 
+                {/* Company logo watermark — fades from top to bottom */}
+                {testimonial.companyLogo && (
+                    <div
+                        className="absolute inset-0 z-[1] pointer-events-none overflow-hidden rounded-2xl flex items-start justify-center pt-6"
+                        style={{
+                            maskImage: 'linear-gradient(to bottom, black 0%, black 15%, transparent 55%)',
+                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 15%, transparent 55%)',
+                        }}
+                    >
+                        <img
+                            src={testimonial.companyLogo}
+                            alt=""
+                            draggable={false}
+                            className="w-3/4 max-h-[60%] object-contain select-none"
+                            style={{
+                                opacity: testimonial.companyLogoOpacity ?? 0.08,
+                                filter: 'grayscale(100%)',
+                            }}
+                        />
+                    </div>
+                )}
+
                 <div className="flex flex-col flex-1 p-6 md:p-7 relative z-10">
                     {/* Star Rating */}
                     {testimonial.rating && (
