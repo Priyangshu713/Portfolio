@@ -120,7 +120,7 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                 {/* Company logo badge — top right corner */}
                 {testimonial.companyLogo && (
                     <div
-                        className="absolute top-4 right-16 z-20 pointer-events-none"
+                        className="absolute top-4 right-24 z-20 pointer-events-none"
                     >
                         <div
                             className="w-11 h-11 md:w-12 md:h-12 rounded-xl flex items-center justify-center backdrop-blur-md shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-110"
@@ -467,7 +467,7 @@ const ExpandPanel: React.FC<{
                         </span>
                         {testimonial.companyLogo && (
                             <div
-                                className="w-7 h-7 rounded-md flex items-center justify-center backdrop-blur-sm overflow-hidden flex-shrink-0"
+                                className="w-9 h-9 rounded-lg flex items-center justify-center backdrop-blur-sm overflow-hidden flex-shrink-0"
                                 style={{
                                     backgroundColor: `hsla(${accentHue}, 40%, 60%, 0.1)`,
                                     border: `1px solid hsla(${accentHue}, 50%, 60%, 0.2)`,
@@ -476,8 +476,8 @@ const ExpandPanel: React.FC<{
                                 <img
                                     src={testimonial.companyLogo}
                                     alt={testimonial.company}
-                                    className="w-4 h-4 object-contain"
-                                    style={{ opacity: testimonial.companyLogoOpacity ?? 0.7 }}
+                                    className="w-6 h-6 object-contain"
+                                    style={{ opacity: testimonial.companyLogoOpacity ?? 0.9 }}
                                 />
                             </div>
                         )}
