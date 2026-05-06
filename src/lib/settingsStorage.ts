@@ -24,6 +24,47 @@ export const getSetting = async (key: string): Promise<string | null> => {
     }
 };
 
+/**
+ * Fetch settings via direct REST API call, bypassing the Supabase JS client.
+ * This works even when the JS client has no auth session (e.g. incognito mode)
+ * because it explicitly sends the anon key as authorization.
+ */
+const fetchSettingsDirect = async (): Promise<Record<string, string>> => {
+    try {
+        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.replace(/['"]/g, '').trim();
+        const originalUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/['"]/g, '').trim();
+        if (!anonKey || !originalUrl) return {};
+
+        // Try proxy first, then direct URL
+        const urls = [
+            `${window.location.origin}/api/supabase/rest/v1/portfolio_settings?select=*`,
+            `${originalUrl}/rest/v1/portfolio_settings?select=*`
+        ];
+
+        for (const url of urls) {
+            try {
+                const res = await fetch(url, {
+                    headers: {
+                        'apikey': anonKey,
+                        'Authorization': `Bearer ${anonKey}`,
+                        'Accept': 'application/json',
+                    }
+                });
+                if (!res.ok) continue;
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows.length > 0) {
+                    const dict: Record<string, string> = {};
+                    rows.forEach((r: any) => { if (r.key && r.value != null) dict[r.key] = r.value; });
+                    return dict;
+                }
+            } catch { /* try next URL */ }
+        }
+        return {};
+    } catch {
+        return {};
+    }
+};
+
 export const getAllSettings = async (): Promise<Record<string, string>> => {
     try {
         const { data, error } = await supabase
@@ -32,19 +73,24 @@ export const getAllSettings = async (): Promise<Record<string, string>> => {
 
         if (error) {
             console.error('Error fetching all settings:', error);
-            return {};
         }
 
         const settingsDict: Record<string, string> = {};
-        if (data) {
+        if (data && data.length > 0) {
             data.forEach((row: Setting) => {
                 settingsDict[row.key] = row.value;
             });
+            return settingsDict;
         }
-        return settingsDict;
+
+        // Supabase client returned empty — likely RLS blocking anonymous reads in incognito.
+        // Fall back to direct REST API call with explicit anon key authorization.
+        console.warn('[Theme] Supabase client returned empty settings, trying direct REST fallback...');
+        return await fetchSettingsDirect();
     } catch (e) {
         console.warn('Network error fetching settings:', e);
-        return {};
+        // Try direct REST as final fallback
+        return await fetchSettingsDirect();
     }
 };
 
