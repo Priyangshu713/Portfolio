@@ -231,25 +231,20 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
     return () => clearTimeout(timer);
   }, [progress]);
 
-  // Only allow exit after progress is 100% AND enough time for name animation
+  // Exit as soon as progress hits 100% — name animation already played during progress
   useEffect(() => {
     if (progress >= 100) {
-      // Brief hold to let the user read the name
       const exitTimer = setTimeout(() => {
         setCanExit(true);
-      }, 800);
-
+      }, 100);
       return () => clearTimeout(exitTimer);
     }
   }, [progress]);
 
-  // Trigger exit
+  // Trigger exit immediately
   useEffect(() => {
     if (canExit) {
-      const timer = setTimeout(() => {
-        onLoadingComplete();
-      }, 300);
-      return () => clearTimeout(timer);
+      onLoadingComplete();
     }
   }, [canExit, onLoadingComplete]);
 
@@ -305,7 +300,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
           scale: 1.1,
           filter: 'blur(10px)'
         }}
-        transition={{ duration: 1, ease: [0.19, 1, 0.22, 1] }}
+        transition={{ duration: 0.5, ease: [0.19, 1, 0.22, 1] }}
       >
         {/* Background morphing shapes — disabled on mobile for perf */}
         {!mobilePerf.disableGradientAnimations && (
