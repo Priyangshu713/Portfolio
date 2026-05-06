@@ -190,7 +190,6 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
   const [loadingStyle, setLoadingStyle] = useState('default');
   const [progress, setProgress] = useState(0);
   const [nameRevealed, setNameRevealed] = useState(false);
-  const [canExit, setCanExit] = useState(false);
   const fullName = "PRIYANGSHU";
 
   // Generate background particles — reduced on mobile
@@ -231,22 +230,27 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
     return () => clearTimeout(timer);
   }, [progress]);
 
-  // Exit as soon as progress hits 100% — name animation already played during progress
+  const [exiting, setExiting] = useState(false);
+
+  // Exit as soon as progress hits 100%
   useEffect(() => {
-    if (progress >= 100) {
+    if (progress >= 100 && !exiting) {
       const exitTimer = setTimeout(() => {
-        setCanExit(true);
+        setExiting(true); // triggers AnimatePresence exit animation
       }, 100);
       return () => clearTimeout(exitTimer);
     }
-  }, [progress]);
+  }, [progress, exiting]);
 
-  // Trigger exit immediately
+  // After exit animation plays, tell App we're done
   useEffect(() => {
-    if (canExit) {
-      onLoadingComplete();
+    if (exiting) {
+      const timer = setTimeout(() => {
+        onLoadingComplete();
+      }, 500); // matches exit animation duration
+      return () => clearTimeout(timer);
     }
-  }, [canExit, onLoadingComplete]);
+  }, [exiting, onLoadingComplete]);
 
   // Read loading style from theme
   useEffect(() => {
@@ -259,7 +263,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
     }
     // Faster exit for minimal style
     else if (style === 'minimal') {
-      setTimeout(() => setCanExit(true), 800);
+      setTimeout(() => setExiting(true), 800);
     }
   }, [onLoadingComplete]);
 
@@ -289,7 +293,9 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
 
   return (
     <AnimatePresence>
+      {!exiting && (
       <motion.div
+        key="loading-screen"
         className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
         style={{
           backgroundColor: 'var(--page-bg)'
@@ -577,6 +583,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
           ))}
         </motion.div>
       </motion.div>
+      )}
     </AnimatePresence>
   );
 };
