@@ -117,13 +117,13 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                     <Quote size={56} className="text-gray-900 dark:text-white" />
                 </div>
 
-                {/* Company logo watermark — fades from top to bottom */}
+                {/* Company logo badge — top right corner */}
                 {testimonial.companyLogo && (
                     <div
-                        className="absolute bottom-4 right-4 z-[2] pointer-events-none"
+                        className="absolute top-5 right-5 z-20 pointer-events-none"
                     >
                         <div
-                            className="w-10 h-10 md:w-11 md:h-11 rounded-xl flex items-center justify-center backdrop-blur-md shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-110"
+                            className="w-9 h-9 md:w-10 md:h-10 rounded-lg flex items-center justify-center backdrop-blur-md shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-110"
                             style={{
                                 backgroundColor: 'rgba(var(--primary-100) / 0.12)',
                                 border: `1.5px solid hsla(${accentHue}, 50%, 60%, 0.25)`,
@@ -134,7 +134,7 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                                 src={testimonial.companyLogo}
                                 alt={testimonial.company}
                                 draggable={false}
-                                className="w-6 h-6 md:w-7 md:h-7 object-contain select-none"
+                                className="w-5 h-5 md:w-6 md:h-6 object-contain select-none"
                                 style={{
                                     opacity: testimonial.companyLogoOpacity ?? 0.7,
                                     filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))',
@@ -462,9 +462,25 @@ const ExpandPanel: React.FC<{
                         <button className="expand-close-btn" onClick={() => handleClose()} aria-label="Close" />
                         <div className="w-3 h-3 rounded-full bg-yellow-400 opacity-60" />
                         <div className="w-3 h-3 rounded-full bg-green-400 opacity-60" />
-                        <span className="ml-2 text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate">
+                        <span className="ml-2 text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate flex-1">
                             {testimonial.name} — Testimonial
                         </span>
+                        {testimonial.companyLogo && (
+                            <div
+                                className="w-7 h-7 rounded-md flex items-center justify-center backdrop-blur-sm overflow-hidden flex-shrink-0"
+                                style={{
+                                    backgroundColor: `hsla(${accentHue}, 40%, 60%, 0.1)`,
+                                    border: `1px solid hsla(${accentHue}, 50%, 60%, 0.2)`,
+                                }}
+                            >
+                                <img
+                                    src={testimonial.companyLogo}
+                                    alt={testimonial.company}
+                                    className="w-4 h-4 object-contain"
+                                    style={{ opacity: testimonial.companyLogoOpacity ?? 0.7 }}
+                                />
+                            </div>
+                        )}
                     </div>
 
                     <div className="p-5 md:p-6 flex flex-col gap-4">
