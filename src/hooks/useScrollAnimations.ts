@@ -7,6 +7,7 @@ export const useScrollAnimations = () => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
+          entry.target.classList.add('appear');
           
           if (entry.target.classList.contains('section-title')) {
             entry.target.classList.add('animate-underline');

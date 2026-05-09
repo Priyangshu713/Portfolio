@@ -17,16 +17,6 @@ const FigureThumbnail: React.FC<{
     onClick: () => void;
 }> = ({ figure, index, onClick }) => {
     const [isLoaded, setIsLoaded] = useState(false);
-    const [showImage, setShowImage] = useState(false);
-
-    useEffect(() => {
-        const img = new Image();
-        img.src = figure.image;
-        img.onload = () => {
-            setIsLoaded(true);
-            setTimeout(() => setShowImage(true), 100);
-        };
-    }, [figure.image]);
 
     return (
         <motion.div
@@ -43,8 +33,9 @@ const FigureThumbnail: React.FC<{
             <img
                 src={figure.image}
                 alt={figure.caption}
-                className={`w-full h-full object-contain bg-white p-1 transition-all duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'
-                    } ${showImage ? 'blur-0' : 'blur-md'}`}
+                loading="lazy"
+                onLoad={() => setIsLoaded(true)}
+                className={`w-full h-full object-contain bg-white p-1 transition-all duration-500 ${isLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-md'}`}
             />
             {/* Figure number badge */}
             <div className="absolute bottom-1 left-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
@@ -165,7 +156,7 @@ const FigureLightbox: React.FC<{
 };
 
 const Research: React.FC<ResearchProps> = ({ isMusicPlaying = false }) => {
-    const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
+    const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
     const [titleRef, titleInView] = useInView({ triggerOnce: true, threshold: 0.5 });
     const [selectedPaper, setSelectedPaper] = useState<ResearchPaper | null>(null);
     const [selectedFigure, setSelectedFigure] = useState<number | null>(null);

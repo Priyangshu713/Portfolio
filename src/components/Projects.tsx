@@ -13,7 +13,7 @@ interface ProjectsProps {
 
 const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
   const [ref, inView] = useInView({
-    triggerOnce: false,
+    triggerOnce: true,
     threshold: 0.1,
   });
 
@@ -46,25 +46,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
   // Track current front card index
   const [frontIndex, setFrontIndex] = useState(0);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const elements = document.querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right, .scale-in');
-
-      elements.forEach(element => {
-        const rect = element.getBoundingClientRect();
-        const isVisible = (rect.top <= window.innerHeight * 0.8);
-
-        if (isVisible) {
-          element.classList.add('appear');
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // Scroll-based fade-in animations are handled globally by useScrollAnimations hook in HomePage
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -195,7 +177,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
           />
         </motion.h2>
 
-        <motion.p variants={itemVariants} className="text-gray-700 max-w-3xl mb-8 md:mb-12 fade-in-up text-sm md:text-base">
+        <motion.p variants={itemVariants} className="text-gray-700 max-w-3xl mb-8 md:mb-12 text-sm md:text-base">
           <ThanosText
             normalText="Words are easy. RESULTS are hard. Here are REAL projects I've built — each solving a REAL problem. Click any to see the code, the approach, and the IMPACT created."
             funText="Alright, I've talked the talk — now let me SHOW you! 🚀 Click on any project below and see for yourself. These aren't just assignments — they're solutions that actually WORK. Your move, recruiter! 🎮"
@@ -294,6 +276,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
                         <img
                           src={project.image}
                           alt={project.title}
+                          loading="lazy"
                           className="w-full h-full object-cover transition-transform duration-700"
                           style={{ transform: isFront ? 'scale(1.05)' : 'scale(1)' }}
                         />
@@ -384,7 +367,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
             {sortedProjects.slice(0, 5).map((project, idx) => (
               <motion.div
                 key={project.id}
-                className={`group relative overflow-hidden glass-card fade-in-up cursor-pointer ${idx === 0 ? 'md:col-span-2' : ''} ${project.featured
+                className={`group relative overflow-hidden glass-card cursor-pointer ${idx === 0 ? 'md:col-span-2' : ''} ${project.featured
                   ? 'ring-2 ring-primary-400 shadow-xl shadow-primary-200/50 ring-offset-2'
                   : ''
                   }`}
@@ -424,6 +407,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
                   <img
                     src={project.image}
                     alt={project.title}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
@@ -521,6 +505,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
                       <img
                         src={projects.find(p => p.id === activeProject)?.image}
                         alt={projects.find(p => p.id === activeProject)?.title}
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                       <button

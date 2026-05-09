@@ -134,6 +134,7 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                                 src={testimonial.companyLogo}
                                 alt={testimonial.company}
                                 draggable={false}
+                                loading="lazy"
                                 className="w-7 h-7 md:w-8 md:h-8 object-contain select-none"
                                 style={{
                                     opacity: testimonial.companyLogoOpacity ?? 0.9,
@@ -176,6 +177,7 @@ const TestimonialCard: React.FC<{ testimonial: Testimonial; onExpand: (t: Testim
                                 <img
                                     src={testimonial.image}
                                     alt={testimonial.name}
+                                    loading="lazy"
                                     className="w-12 h-12 rounded-full object-cover ring-2 ring-offset-2"
                                     style={{
                                         ['--tw-ring-color' as string]: `hsla(${accentHue}, 60%, 55%, 0.5)`,
@@ -467,7 +469,7 @@ const ExpandPanel: React.FC<{
                         </span>
                         {testimonial.companyLogo && (
                             <div
-                                className="w-9 h-9 rounded-lg flex items-center justify-center backdrop-blur-sm overflow-hidden flex-shrink-0"
+                                className="w-7 h-7 rounded-md flex items-center justify-center backdrop-blur-sm overflow-hidden flex-shrink-0"
                                 style={{
                                     backgroundColor: `hsla(${accentHue}, 40%, 60%, 0.1)`,
                                     border: `1px solid hsla(${accentHue}, 50%, 60%, 0.2)`,
@@ -476,8 +478,8 @@ const ExpandPanel: React.FC<{
                                 <img
                                     src={testimonial.companyLogo}
                                     alt={testimonial.company}
-                                    className="w-6 h-6 object-contain"
-                                    style={{ opacity: testimonial.companyLogoOpacity ?? 0.9 }}
+                                    className="w-4 h-4 object-contain"
+                                    style={{ opacity: testimonial.companyLogoOpacity ?? 0.7 }}
                                 />
                             </div>
                         )}
@@ -541,7 +543,7 @@ const ExpandPanel: React.FC<{
 // ─── Testimonials Section ───────────────────────────────────────────
 
 const Testimonials: React.FC<TestimonialsProps> = ({ isMusicPlaying = false }) => {
-    const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
+    const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
     const [titleRef, titleInView] = useInView({ triggerOnce: true, threshold: 0.5 });
     const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);

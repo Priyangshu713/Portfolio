@@ -339,7 +339,7 @@ const CategoryTab: React.FC<{
 
 const Skills: React.FC<SkillsProps> = ({ isMusicPlaying = false }) => {
     const mobilePerf = useMobileOptimizations();
-    const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
+    const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
     const [titleRef, titleInView] = useInView({ triggerOnce: true, threshold: 0.5 });
     const [activeCategory, setActiveCategory] = useState(0);
     const [skillCategories, setSkillCategories] = useState(fallbackSkillCategories);

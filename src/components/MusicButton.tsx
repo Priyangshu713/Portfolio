@@ -100,7 +100,7 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
             audio.crossOrigin = 'anonymous'; // Important for Web Audio API visualizer using external URLs
             audio.loop = true;
             audio.volume = 0;
-            audio.preload = 'auto';
+            audio.preload = 'none';
             audioRef.current = audio;
 
             // Ensure loop works by re-setting it after load
@@ -175,7 +175,7 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
         const dataArray = new Uint8Array(bufferLength);
         let frameCount = 0;
         // On mobile, only analyze every Nth frame to reduce CPU load
-        const skipFrames = mobilePerf.isMobile ? 3 : 1; // ~20 FPS on mobile vs 60 FPS desktop
+        const skipFrames = mobilePerf.isMobile ? 3 : 2; // ~20 FPS on mobile, ~30 FPS on desktop
 
         const analyze = () => {
             frameCount++;

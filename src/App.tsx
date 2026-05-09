@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Lenis from 'lenis';
 import { Analytics } from '@vercel/analytics/react';
@@ -121,14 +122,16 @@ function App() {
       touchMultiplier: 2,
     });
 
+    let rafId: number;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
     };
   }, []);
@@ -139,14 +142,20 @@ function App() {
     setLoading(false);
   };
 
-
-
   return (
     <BrowserRouter>
       <div className="relative">
-        {loading ? (
-          <LoadingScreen onLoadingComplete={handleLoadingComplete} />
-        ) : (
+        {/* Loading overlay — AnimatePresence enables smooth exit animation */}
+        <AnimatePresence>
+          {loading && (
+            <LoadingScreen onLoadingComplete={handleLoadingComplete} />
+          )}
+        </AnimatePresence>
+
+        {/* Main content — always mounted so it paints behind the loading screen.
+            When loading finishes, the overlay lifts to reveal already-rendered content
+            with zero blank-screen gap. */}
+        <div style={{ visibility: loading ? 'hidden' : 'visible' }}>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route
@@ -225,7 +234,7 @@ function App() {
                 } />
             </Routes>
           </Suspense>
-        )}
+        </div>
         {/* Vercel Analytics - automatically tracks page views */}
         <Analytics />
       </div>

@@ -110,7 +110,7 @@ const TimeStoneLetterReveal: React.FC<{
     })), []
   );
 
-  const letterDelay = index * 0.12;
+  const letterDelay = index * 0.05;
 
   return (
     <span className="relative inline-block" style={{ minWidth: letter === ' ' ? '0.3em' : 'auto' }}>
@@ -190,6 +190,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
   const [loadingStyle, setLoadingStyle] = useState('default');
   const [progress, setProgress] = useState(0);
   const [nameRevealed, setNameRevealed] = useState(false);
+  const [canExit, setCanExit] = useState(false);
   const fullName = "PRIYANGSHU";
 
   // Generate background particles — reduced on mobile
@@ -218,39 +219,39 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
         setProgress(prev => {
           // Reach 10% in one tick to trigger name reveal immediately
           const increment = prev < 10
-            ? 12
+            ? 15
             : prev < 50
-              ? Math.floor(Math.random() * 6) + 5   // 5-10: brisk through name animation
-              : Math.floor(Math.random() * 8) + 8;  // 8-15: fast finish
+              ? Math.floor(Math.random() * 8) + 8   // 8-15: brisk through name animation
+              : Math.floor(Math.random() * 10) + 12;  // 12-21: fast finish
           return Math.min(prev + increment, 100);
         });
       }
-    }, 80);
+    }, 60);
 
     return () => clearTimeout(timer);
   }, [progress]);
 
-  const [exiting, setExiting] = useState(false);
-
-  // Exit as soon as progress hits 100%
+  // Only allow exit after progress is 100% AND enough time for name animation
   useEffect(() => {
-    if (progress >= 100 && !exiting) {
+    if (progress >= 100) {
+      // Brief hold to let the user read the name
       const exitTimer = setTimeout(() => {
-        setExiting(true); // triggers AnimatePresence exit animation
-      }, 100);
+        setCanExit(true);
+      }, 800);
+
       return () => clearTimeout(exitTimer);
     }
-  }, [progress, exiting]);
+  }, [progress]);
 
-  // After exit animation plays, tell App we're done
+  // Trigger exit
   useEffect(() => {
-    if (exiting) {
+    if (canExit) {
       const timer = setTimeout(() => {
         onLoadingComplete();
-      }, 500); // matches exit animation duration
+      }, 100);
       return () => clearTimeout(timer);
     }
-  }, [exiting, onLoadingComplete]);
+  }, [canExit, onLoadingComplete]);
 
   // Read loading style from theme
   useEffect(() => {
@@ -263,7 +264,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
     }
     // Faster exit for minimal style
     else if (style === 'minimal') {
-      setTimeout(() => setExiting(true), 800);
+      setTimeout(() => setCanExit(true), 800);
     }
   }, [onLoadingComplete]);
 
@@ -293,9 +294,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
 
   return (
     <AnimatePresence>
-      {!exiting && (
       <motion.div
-        key="loading-screen"
         className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
         style={{
           backgroundColor: 'var(--page-bg)'
@@ -303,8 +302,8 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
         initial={{ opacity: 1 }}
         exit={{
           opacity: 0,
-          scale: 1.1,
-          filter: 'blur(10px)'
+          scale: 1.05,
+          filter: 'blur(6px)'
         }}
         transition={{ duration: 0.5, ease: [0.19, 1, 0.22, 1] }}
       >
@@ -482,7 +481,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
               className="text-sm md:text-base text-gray-400 tracking-[0.3em] uppercase mt-4"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: nameRevealed ? 1 : 0, y: nameRevealed ? 0 : 10 }}
-              transition={{ duration: 0.6, delay: fullName.length * 0.12 + 0.5 }}
+              transition={{ duration: 0.4, delay: fullName.length * 0.05 + 0.2 }}
             >
               Data Analyst | ML Engineer
             </motion.p>
@@ -583,7 +582,6 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
           ))}
         </motion.div>
       </motion.div>
-      )}
     </AnimatePresence>
   );
 };

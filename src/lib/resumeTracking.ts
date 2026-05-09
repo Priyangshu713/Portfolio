@@ -186,14 +186,10 @@ export const logPageVisit = async () => {
   }
 
   try {
-    // Generate a simple IP hash or user agent string if we want to avoid extra API hits for simple page views
-    // For extreme performance, we skip the IP fetch on simple page load unless specifically wanted,
-    // but a lightweight record is enough.
-    const { footprint } = await gatherHighFidelityTelemetry(); // Could optimize to just footprint
-    
+    // Only need user_agent for page views — skip the expensive ipapi.co/ipinfo.io
+    // geolocation calls. Those are only needed for resume download tracking.
     const { error } = await supabase.from('page_views').insert([{
-      user_agent: footprint.user_agent
-      // Could also include ip hash
+      user_agent: window.navigator.userAgent
     }]);
 
     if (!error) {

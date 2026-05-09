@@ -15,7 +15,7 @@ interface ContactProps {
 
 const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
   const [ref, inView] = useInView({
-    triggerOnce: false,
+    triggerOnce: true,
     threshold: 0.1,
   });
 
@@ -59,26 +59,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [privacyConsent, setPrivacyConsent] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const elements = document.querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right, .scale-in');
-
-      elements.forEach(element => {
-        const rect = element.getBoundingClientRect();
-        const isVisible = (rect.top <= window.innerHeight * 0.8);
-
-        if (isVisible) {
-          element.classList.add('appear');
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    // Initial check
-    handleScroll();
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // Scroll-based fade-in animations are handled globally by useScrollAnimations hook in HomePage
 
   // Fetch dynamic contact info & social links from Supabase
   useEffect(() => {
@@ -277,7 +258,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
           />
         </motion.h2>
 
-        <motion.p variants={itemVariants} className="text-gray-700 max-w-3xl mb-12 fade-in-up">
+        <motion.p variants={itemVariants} className="text-gray-700 max-w-3xl mb-12">
           <ThanosText
             normalText="You've seen my work. You know my skills. Now there's only ONE question left — are you ready to see what I can do for YOUR team? Drop a message, and let's turn your data challenges into OPPORTUNITIES."
             funText="Alright, you've made it to the end — that's gotta mean something, right? 😏 Here's the deal: I'm actively looking for opportunities, and clearly, you're looking for talent. Sounds like a MATCH to me! Just hit me up — what's the worst that could happen? 🚀"
@@ -294,7 +275,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
               <motion.a
                 key={index}
                 href={item.link}
-                className="glass-card flex items-start space-x-4 p-6 hover:shadow-md transition-shadow fade-in-left"
+                className="glass-card flex items-start space-x-4 p-6 hover:shadow-md transition-shadow"
                 whileHover={{ y: -5 }}
                 variants={itemVariants}
                 style={{ transitionDelay: `${0.1 * index}s` }}
@@ -312,7 +293,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
             ))}
 
             <motion.div
-              className="mt-8 fade-in-left"
+              className="mt-8"
               variants={itemVariants}
               style={{ transitionDelay: "0.4s" }}
             >
@@ -347,7 +328,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
             </motion.div>
 
             <motion.div
-              className="glass-card mt-8 p-6 fade-in-left"
+              className="glass-card mt-8 p-6"
               variants={itemVariants}
               style={{ transitionDelay: "0.5s" }}
             >
@@ -362,7 +343,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
           </motion.div>
 
           <motion.div
-            className="md:col-span-3 glass-card p-8 fade-in-right"
+            className="md:col-span-3 glass-card p-8"
             variants={itemVariants}
           >
             <h3 className="font-serif text-2xl font-bold mb-6">
@@ -402,7 +383,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
                 )}
 
                 <div className="grid md:grid-cols-2 gap-6">
-                  <div className="fade-in-up stagger-1">
+                  <div className="stagger-1">
                     <label htmlFor="name" className="block text-gray-700 font-medium mb-2">
                       Your Name <span className="text-red-500">*</span>
                     </label>
@@ -420,7 +401,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
                       <p className="mt-1 text-sm text-red-600">{validationErrors.name}</p>
                     )}
                   </div>
-                  <div className="fade-in-up stagger-2">
+                  <div className="stagger-2">
                     <label htmlFor="email" className="block text-gray-700 font-medium mb-2">
                       Your Email <span className="text-red-500">*</span>
                     </label>
@@ -440,7 +421,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
                   </div>
                 </div>
 
-                <div className="fade-in-up stagger-3">
+                <div className="stagger-3">
                   <label htmlFor="subject" className="block text-gray-700 font-medium mb-2">
                     Subject <span className="text-red-500">*</span>
                   </label>
@@ -459,7 +440,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
                   )}
                 </div>
 
-                <div className="fade-in-up stagger-4">
+                <div className="stagger-4">
                   <label htmlFor="message" className="block text-gray-700 font-medium mb-2">
                     Message <span className="text-red-500">*</span>
                   </label>
@@ -505,7 +486,7 @@ const Contact: React.FC<ContactProps> = ({ isMusicPlaying = false }) => {
 
                 <motion.button
                   type="submit"
-                    className="btn-dynamic btn-primary w-full flex items-center justify-center gap-2 fade-in-up stagger-6 overflow-hidden relative btn-hover-effect"
+                    className="btn-dynamic btn-primary w-full flex items-center justify-center gap-2 stagger-6 overflow-hidden relative btn-hover-effect"
                   variants={buttonVariants}
                   initial="initial"
                   whileHover="hover"

@@ -574,36 +574,26 @@ const About: React.FC<AboutProps> = ({ isMusicPlaying = false }) => {
     loadStoryData();
   }, []);
 
-  // Prefetch certificate images
+  // Prefetch only small preview images when the section scrolls into view
+  // Full-size certificate images are loaded on-demand when the modal opens
   useEffect(() => {
+    if (!inView) return; // Don't prefetch until section is visible
+
     const allItems = [...storyData.journey, ...storyData.courses, ...storyData.achievements];
     const certificates = allItems
       .map(item => item.certificate)
       .filter((cert): cert is string => Boolean(cert) && cert !== 'pending');
 
     const previewUrls = new Set<string>();
-    const optimizedUrls = new Set<string>();
-
     certificates.forEach(certificate => {
       const asset = resolveCertificateImage(certificate);
-
       if (asset.preview) {
         previewUrls.add(asset.preview);
-      }
-
-      if (asset.preview && asset.src.startsWith('/certificates/optimized/')) {
-        optimizedUrls.add(asset.src);
       }
     });
 
     previewUrls.forEach(warmImageCache);
-
-    const fullImageWarmup = window.setTimeout(() => {
-      optimizedUrls.forEach(warmImageCache);
-    }, 900);
-
-    return () => window.clearTimeout(fullImageWarmup);
-  }, [storyData]);
+  }, [storyData, inView]);
 
   /* fix #15 — lock body scroll when modal is open */
   useEffect(() => {
@@ -679,7 +669,7 @@ const About: React.FC<AboutProps> = ({ isMusicPlaying = false }) => {
         </motion.div>
 
         <div className="grid md:grid-cols-2 gap-12 items-start">
-          <motion.div variants={itemVariants} className="fade-in-left">
+          <motion.div variants={itemVariants}>
             <p className="text-gray-700 mb-6 leading-relaxed">
               <ThanosText
                 normalText="It started with a SIMPLE QUESTION: 'Why do businesses fail when they have all the data?' That curiosity led me — Priyangshu Dutta, a Computer Science student — on a mission to BRIDGE THE GAP between raw numbers and REAL decisions."
@@ -709,7 +699,7 @@ const About: React.FC<AboutProps> = ({ isMusicPlaying = false }) => {
               {aboutStats.map((stat, idx) => (
                 <motion.div
                   key={stat.label}
-                  className="fade-in-up group relative"
+                  className="group relative"
                   style={{ transitionDelay: `${(idx + 1) * 0.1}s` }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -737,7 +727,7 @@ const About: React.FC<AboutProps> = ({ isMusicPlaying = false }) => {
             </motion.div>
           </motion.div>
 
-          <motion.div variants={itemVariants} className="fade-in-right">
+          <motion.div variants={itemVariants}>
             {/* Tab headers */}
             <div className="flex items-center mb-6 space-x-4">
               {TAB_CONFIG.map(tab => (

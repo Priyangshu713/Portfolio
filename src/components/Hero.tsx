@@ -128,16 +128,23 @@ const Hero: React.FC<HeroProps> = ({
   const [isDisclaimerSnapping, setIsDisclaimerSnapping] = useState(false);
   const [disclaimerParticles, setDisclaimerParticles] = useState<{ id: number; x: number; y: number; size: number; color: string; offsetX: number; offsetY: number }[]>([]);
 
-  // Preload profile images for instant switching
+  // Preload normal profile image immediately for the hero section
   useEffect(() => {
-    const preloadImage = (src: string) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = '/asset/profile/Normal-profile.png';
+  }, []);
+
+  // Preload the Cool profile image only when music mode is first activated
+  const coolImagePreloaded = useRef(false);
+  useEffect(() => {
+    if (isMusicPlaying && !coolImagePreloaded.current) {
+      coolImagePreloaded.current = true;
       const img = new Image();
       img.decoding = 'async';
-      img.src = src;
-    };
-    preloadImage('/asset/profile/Normal-profile.png');
-    preloadImage('/asset/profile/Cool-profile.png');
-  }, []);
+      img.src = '/asset/profile/Cool-profile.png';
+    }
+  }, [isMusicPlaying]);
 
   // Detect mobile on mount
   useEffect(() => {

@@ -16,7 +16,12 @@ interface DeviceScore {
   gpu: string;
 }
 
+// Module-level cache so WebGL canvas is only created once across all hook instances
+let _cachedDeviceScore: DeviceScore | null = null;
+
 const getDeviceScore = (): DeviceScore => {
+  if (_cachedDeviceScore) return _cachedDeviceScore;
+
   let score = 50; // start neutral
 
   // 1. CPU cores (2-4 = low, 4-6 = mid, 8+ = high)
@@ -84,7 +89,8 @@ const getDeviceScore = (): DeviceScore => {
   else if (score >= 65) tier = 'mid';
   else tier = 'low';
 
-  return { score, tier, cpuCores: cores, memoryGB, gpu };
+  _cachedDeviceScore = { score, tier, cpuCores: cores, memoryGB, gpu };
+  return _cachedDeviceScore;
 };
 
 // ─── Public API ──────────────────────────────────────────────────

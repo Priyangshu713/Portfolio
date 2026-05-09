@@ -89,6 +89,19 @@ export default defineConfig(({ mode }) => {
       localServerlessPlugin(env)
     ],
 
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-motion': ['framer-motion'],
+            'vendor-supabase': ['@supabase/supabase-js'],
+            'vendor-utils': ['lucide-react', 'lenis'],
+          },
+        },
+      },
+    },
+
     optimizeDeps: {
       exclude: ['lucide-react'],
     },

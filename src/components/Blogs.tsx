@@ -26,7 +26,7 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
     }, []);
 
     const [ref, inView] = useInView({
-        triggerOnce: false,
+        triggerOnce: true,
         threshold: 0.1,
     });
 
@@ -341,6 +341,7 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
                                                     <img
                                                         src={blog.coverImage}
                                                         alt={blog.title}
+                                                        loading="lazy"
                                                         className="w-full h-full object-cover transition-transform duration-700"
                                                         style={{ transform: isFront ? 'scale(1.05)' : 'scale(1)' }}
                                                     />
@@ -382,6 +383,7 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
                                                         <img
                                                             src={blog.author.avatar}
                                                             alt={blog.author.name}
+                                                            loading="lazy"
                                                             className="w-8 h-8 rounded-full object-cover border-2 border-primary-200 shadow-sm"
                                                         />
                                                         <div className="flex-1">
@@ -500,6 +502,7 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
                                                 <img
                                                     src={blog.author.avatar}
                                                     alt={blog.author.name}
+                                                    loading="lazy"
                                                     className="w-10 h-10 rounded-full object-cover border-2 border-primary-200 shadow-lg shadow-primary-500/20"
                                                 />
                                                 <div>
