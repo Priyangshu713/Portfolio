@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { supabase } from '../lib/supabaseClient';
 import { useMobileOptimizations } from '../hooks/useMobileOptimizations';
+import { audioFrequencyDispatcher } from '../utils/audioDispatcher';
+import { useLocation } from 'react-router-dom';
 
 export interface AudioFrequencyData {
     bass: number;      // 0-1, low frequency intensity
@@ -17,11 +19,14 @@ interface MusicButtonProps {
 
 const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequencyUpdate }) => {
     const mobilePerf = useMobileOptimizations();
+    const location = useLocation();
     const [isPlaying, setIsPlaying] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [isSnapping, setIsSnapping] = useState(false);
     const [snapTimestamp, setSnapTimestamp] = useState(0);
-    const [scrollPosition, setScrollPosition] = useState<'hero' | 'scrolling' | 'bottom'>('hero');
+    const [scrollPosition, setScrollPosition] = useState<'hero' | 'scrolling' | 'bottom'>(() => {
+        return window.location.pathname === '/' ? 'hero' : 'bottom';
+    });
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const fadeIntervalRef = useRef<number | null>(null);
     const audioContextRef = useRef<AudioContext | null>(null);
@@ -36,8 +41,30 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
     const [isUserScrolling, setIsUserScrolling] = useState(false);
     const scrollTimeoutRef = useRef<number | null>(null);
 
+    // Sync scrollPosition when navigating to/from Home
+    useEffect(() => {
+        if (location.pathname !== '/') {
+            setScrollPosition('bottom');
+        } else {
+            const latest = scrollY.get();
+            const heroHeight = window.innerHeight * 0.8;
+            if (latest < 100) {
+                setScrollPosition('hero');
+            } else if (latest < heroHeight) {
+                setScrollPosition('scrolling');
+            } else {
+                setScrollPosition('bottom');
+            }
+        }
+    }, [location.pathname, scrollY]);
+
     // Track scroll position to determine button placement & visibility
     useMotionValueEvent(scrollY, "change", (latest) => {
+        if (location.pathname !== '/') {
+            setScrollPosition('bottom');
+            return;
+        }
+
         const heroHeight = window.innerHeight * 0.8; // 80% of viewport height
 
         // Detect active scrolling for bubble visibility
@@ -60,6 +87,7 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
             setScrollPosition('bottom');
         }
     });
+
 
     // Initialize audio element from Supabase configuration
     useEffect(() => {
@@ -168,7 +196,7 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
 
     // Start frequency analysis loop — throttled on mobile
     const startFrequencyAnalysis = useCallback(() => {
-        if (!analyserRef.current || !onFrequencyUpdate) return;
+        if (!analyserRef.current) return;
 
         const analyser = analyserRef.current;
         const bufferLength = analyser.frequencyBinCount;
@@ -202,7 +230,7 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
 
             // Scale by mobile audio reactive factor
             const scale = mobilePerf.audioReactiveScale;
-            onFrequencyUpdate({
+            audioFrequencyDispatcher.emit({
                 bass: bass * scale,
                 mid: mid * scale,
                 high: high * scale,
@@ -213,7 +241,7 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
         };
 
         analyze();
-    }, [onFrequencyUpdate, mobilePerf.isMobile, mobilePerf.audioReactiveScale]);
+    }, [mobilePerf.isMobile, mobilePerf.audioReactiveScale]);
 
     // Stop frequency analysis
     const stopFrequencyAnalysis = useCallback(() => {
@@ -222,8 +250,8 @@ const MusicButton: React.FC<MusicButtonProps> = ({ onMusicStateChange, onFrequen
             animationFrameRef.current = null;
         }
         // Send zero values when stopped
-        onFrequencyUpdate?.({ bass: 0, mid: 0, high: 0, average: 0 });
-    }, [onFrequencyUpdate]);
+        audioFrequencyDispatcher.emit({ bass: 0, mid: 0, high: 0, average: 0 });
+    }, []);
 
     // Fade in function
     const fadeIn = useCallback(() => {

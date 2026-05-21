@@ -61,30 +61,28 @@ const Navbar: React.FC = () => {
   });
 
   useEffect(() => {
-    let rafId = 0;
-    const handleScroll = () => {
-      if (rafId) return; // Already scheduled for this frame
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        const sections = document.querySelectorAll('section[id]');
-        const scrollPosition = window.scrollY + 100;
+    const sections = document.querySelectorAll('section[id]');
+    
+    const observerOptions = {
+      root: null,
+      rootMargin: '-40% 0px -50% 0px',
+      threshold: 0
+    };
 
-        sections.forEach(section => {
-          const sectionTop = (section as HTMLElement).offsetTop;
-          const sectionHeight = (section as HTMLElement).offsetHeight;
-          const sectionId = section.getAttribute('id') || '';
-
-          if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            setActiveSection(sectionId);
-          }
-        });
+    const observerCallback = (entries: IntersectionObserverEntry[]) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
       });
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
+    sections.forEach(section => observer.observe(section));
+
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (rafId) cancelAnimationFrame(rafId);
+      sections.forEach(section => observer.unobserve(section));
+      observer.disconnect();
     };
   }, []);
 
@@ -256,18 +254,47 @@ const Navbar: React.FC = () => {
           : 'bg-transparent py-5'
           }`}
         style={{
-          backdropFilter: navStyle === 'minimal' ? 'none' : (navStyle === 'solid' || isScrolled) ? `blur(${isScrolled ? '16px' : 'var(--glass-blur)'})` : 'none',
-          WebkitBackdropFilter: navStyle === 'minimal' ? 'none' : (navStyle === 'solid' || isScrolled) ? `blur(${isScrolled ? '16px' : 'var(--glass-blur)'})` : 'none',
-          backgroundColor: navStyle === 'minimal' ? 'transparent'
+          backdropFilter: mobilePerf.isMobile
+            ? ((navStyle === 'solid' || isScrolled) ? 'blur(20px) saturate(190%)' : 'none')
+            : navStyle === 'minimal' ? 'none' : (navStyle === 'solid' || isScrolled) ? `blur(${isScrolled ? '16px' : 'var(--glass-blur)'})` : 'none',
+          WebkitBackdropFilter: mobilePerf.isMobile
+            ? ((navStyle === 'solid' || isScrolled) ? 'blur(20px) saturate(190%)' : 'none')
+            : navStyle === 'minimal' ? 'none' : (navStyle === 'solid' || isScrolled) ? `blur(${isScrolled ? '16px' : 'var(--glass-blur)'})` : 'none',
+          backgroundColor: mobilePerf.isMobile
+            ? ((navStyle === 'solid' || isScrolled) ? (isDark ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.65)') : 'transparent')
+            : navStyle === 'minimal' ? 'transparent'
             : navStyle === 'solid' ? (isDark ? `rgba(15, 23, 42, 0.98)` : `rgba(255, 255, 255, 0.98)`)
             : isScrolled ? (isDark ? `rgba(15, 23, 42, 0.98)` : `rgba(255, 255, 255, 0.98)`) : 'transparent',
-          borderBottom: (navStyle === 'solid' || isScrolled) && navStyle !== 'minimal' ? (isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.08)') : 'none'
+          borderBottom: mobilePerf.isMobile
+            ? 'none'
+            : (navStyle === 'solid' || isScrolled) && navStyle !== 'minimal' ? (isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.08)') : 'none'
         }}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Frosted Glass Light Refraction Overlays (Mobile only for premium feel) */}
+        {(mobilePerf.isMobile && (navStyle === 'solid' || isScrolled)) && (
+          <>
+            {/* Prism sheen / light refraction overlay */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-60 dark:opacity-30"
+              style={{
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 35%, rgba(238, 130, 238, 0.12) 48%, rgba(99, 102, 241, 0.08) 52%, rgba(6, 182, 212, 0.12) 56%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.3) 100%)',
+                mixBlendMode: 'overlay',
+              }}
+            />
+            {/* Shimmering rainbow border representing light refraction at the edge of the glass */}
+            <div
+              className="absolute bottom-0 left-0 right-0 h-[1.5px] pointer-events-none"
+              style={{
+                background: 'linear-gradient(90deg, rgba(99, 102, 241, 0.4) 0%, rgba(168, 85, 247, 0.5) 20%, rgba(236, 72, 153, 0.5) 40%, rgba(234, 179, 8, 0.4) 60%, rgba(20, 184, 166, 0.5) 80%, rgba(99, 102, 241, 0.4) 100%)',
+                opacity: 0.9,
+              }}
+            />
+          </>
+        )}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex justify-between items-center relative">
             <div className="relative flex items-center">
               <motion.a
@@ -499,13 +526,13 @@ const Navbar: React.FC = () => {
       <AnimatePresence mode="wait">
         {isOpen && (
           <motion.div
-            className="md:hidden fixed top-0 right-0 h-full w-[80vw] max-w-[320px] mobile-menu-container"
+            className="md:hidden fixed top-0 right-0 h-full w-[80vw] max-w-[320px] mobile-menu-container overflow-hidden"
             style={{
               zIndex: 9998,
-              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.98)' : 'rgba(255, 255, 255, 0.98)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
-              borderLeft: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.06)',
+              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.65)',
+              backdropFilter: 'blur(24px) saturate(190%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(190%)',
+              borderLeft: 'none',
             }}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -517,16 +544,34 @@ const Navbar: React.FC = () => {
               mass: 0.8,
             }}
           >
+            {/* Prism sheen / light refraction overlay */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-50 dark:opacity-25"
+              style={{
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 35%, rgba(238, 130, 238, 0.1) 48%, rgba(99, 102, 241, 0.08) 52%, rgba(6, 182, 212, 0.1) 56%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.3) 100%)',
+                mixBlendMode: 'overlay',
+              }}
+            />
+
+            {/* Shimmering rainbow border representing light refraction at the left edge of the glass drawer */}
+            <div
+              className="absolute top-0 bottom-0 left-0 w-[1.5px] pointer-events-none"
+              style={{
+                background: 'linear-gradient(180deg, rgba(99, 102, 241, 0.4) 0%, rgba(168, 85, 247, 0.5) 20%, rgba(236, 72, 153, 0.5) 40%, rgba(234, 179, 8, 0.4) 60%, rgba(20, 184, 166, 0.5) 80%, rgba(99, 102, 241, 0.4) 100%)',
+                opacity: 0.9,
+              }}
+            />
+
             {/* Decorative accent bar */}
             <motion.div
-              className="h-[3px] w-full bg-gradient-to-r from-primary-500 via-purple-500 to-primary-400"
+              className="h-[3px] w-full bg-gradient-to-r from-primary-500 via-purple-500 to-primary-400 relative z-10"
               initial={{ scaleX: 0, originX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 0.15, duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
             />
 
             {/* Menu content */}
-            <div className="flex flex-col h-full pt-20 pb-8 px-6 overflow-y-auto">
+            <div className="flex flex-col h-full pt-20 pb-8 px-6 overflow-y-auto relative z-10">
               {/* Navigation links */}
               <nav className="flex-1 space-y-1">
                 {navLinks.map((link, index) => {

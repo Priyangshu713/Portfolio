@@ -1,0 +1,100 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion';
+
+// The two SVG path data strings for the portfolio "P" logo
+const PATH_1 = "M53.440262,93.558548 C72.365677,108.426918 93.578453,117.119827 116.950111,120.388245 C123.506531,121.305138 130.258209,120.961922 136.920425,120.965195 C203.247910,120.997757 269.575409,120.978485 335.902924,120.980598 C381.788605,120.982063 421.189941,147.947113 436.491730,191.045624 C446.618561,219.568619 444.311798,247.702591 429.951019,274.587189 C415.126648,302.339691 392.039001,319.530426 361.866669,327.523438 C353.772736,329.667603 345.393524,330.070343 337.097137,330.111420 C300.767883,330.291473 264.437286,330.211304 228.107208,330.169250 C226.230713,330.167084 223.749725,331.086456 222.686874,328.829590 C221.793060,326.931702 223.670151,325.459320 224.648560,323.996948 C233.631195,310.570740 242.774277,297.250122 251.607437,283.726868 C253.637680,280.618652 255.971512,279.719482 259.440216,279.730560 C285.604309,279.814178 311.769226,279.665802 337.933044,279.780212 C364.550568,279.896576 388.811584,260.627625 392.232300,232.139633 C395.932709,201.322220 374.331665,176.111404 345.433655,172.074036 C341.491943,171.523331 337.459900,171.413345 333.471527,171.434921 C302.646301,171.601624 271.822876,171.308014 240.993790,171.742813 C211.843826,172.153900 182.652603,172.184784 153.526215,171.113724 C112.036835,169.588058 78.798843,151.473663 53.919827,118.195129 C45.565636,107.020432 39.568802,94.606438 35.203068,81.394035 C34.731518,79.966942 33.433823,78.446915 35.201187,76.291931 C41.116512,82.148079 46.663006,88.268791 53.440262,93.558548 z";
+
+const PATH_2 = "M65.150696,170.706238 C63.042236,165.886978 61.108868,161.398926 59.184387,156.931488 C61.762978,155.667786 62.598549,157.307007 63.644333,158.176147 C83.664307,174.814514 106.558235,185.481201 132.047028,190.300064 C143.327881,192.432800 154.897659,192.653717 166.380966,192.659851 C204.867218,192.680374 243.353622,192.515823 281.839905,192.406631 C283.327240,192.402405 284.996094,191.956894 285.808289,193.661423 C286.496246,195.105270 285.316406,196.131836 284.587280,197.222610 C265.897858,225.181961 247.165329,253.112610 228.539688,281.114380 C202.810928,319.794891 177.162476,358.528809 151.482056,397.241425 C147.340240,403.485138 143.205322,409.733368 139.079376,415.987579 C137.850433,417.850464 136.529083,419.380829 133.963654,419.375824 C114.801643,419.338593 95.639496,419.373779 76.477448,419.349243 C75.892876,419.348480 75.308823,418.942505 74.171318,418.519958 C76.423988,415.101227 78.459648,411.974579 80.531944,408.872406 C116.058594,355.689362 151.590225,302.509705 187.115646,249.325836 C187.670212,248.495621 188.162186,247.623428 188.679550,246.768509 C190.593231,243.606155 189.589691,242.080307 186.005173,242.113647 C178.335663,242.184967 170.680618,242.023514 163.086029,240.815720 C118.913200,233.790680 86.454414,210.349854 65.150696,170.706238 z";
+
+export const FloatingRefreshButton: React.FC = () => {
+  const [isHovered, setIsHovered] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'pulling' | 'loading'>('idle');
+
+  useEffect(() => {
+    const handleStatusChange = (e: Event) => {
+      const customEvent = e as CustomEvent<'idle' | 'pulling' | 'loading'>;
+      setStatus(customEvent.detail);
+    };
+    window.addEventListener('app-refresh-status', handleStatusChange);
+    return () => {
+      window.removeEventListener('app-refresh-status', handleStatusChange);
+    };
+  }, []);
+
+  const triggerRefresh = () => {
+    if (status === 'loading') return;
+    window.dispatchEvent(new CustomEvent('trigger-app-refresh'));
+  };
+
+  // Motion value for vertical fill height (0→496)
+  const clipHeight = useMotionValue(0);
+
+  // Hover fills outline to 30%, loading fills to 100%
+  useEffect(() => {
+    if (status === 'loading') {
+      animate(clipHeight, 496, { duration: 0.7, ease: "easeOut" });
+    } else {
+      if (isHovered) {
+        animate(clipHeight, 150, { duration: 0.3, ease: "easeInOut" });
+      } else {
+        animate(clipHeight, 0, { duration: 0.3, ease: "easeInOut" });
+      }
+    }
+  }, [status, isHovered]);
+
+  return (
+    <motion.button
+      onClick={triggerRefresh}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="fixed bottom-4 right-20 md:bottom-6 md:right-24 z-50 w-10 h-10 md:w-14 md:h-14 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm text-gray-700 dark:text-gray-200 rounded-full shadow-lg border border-primary-200 dark:border-gray-700 flex items-center justify-center cursor-pointer transition-colors hover:bg-primary-50 dark:hover:bg-gray-800 hidden md:flex"
+      whileHover={{ scale: 1.1 }}
+      whileTap={{ scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+      aria-label="Refresh feed"
+    >
+      {/*
+        Layer 1: Outline (stroke only) — always visible as the "empty" skeleton
+        Layer 2: Solid fill clipped top-to-bottom — fills the outline on hover/click
+      */}
+      <svg width="26" height="24" viewBox="0 0 528 496" className="relative overflow-visible">
+        <defs>
+          <clipPath id="button-fill-clip">
+            <motion.rect x="0" y="0" width="528" style={{ height: clipHeight }} />
+          </clipPath>
+        </defs>
+
+        {/* Layer 1 — Outline strokes */}
+        <g fill="none" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" className="text-primary-300 dark:text-primary-400/40">
+          <path d={PATH_1} stroke="currentColor" />
+          <path d={PATH_2} stroke="currentColor" />
+        </g>
+
+        {/* Layer 2 — Solid accent fill, clipped by vertical progress */}
+        <g clipPath="url(#button-fill-clip)" className="text-primary-500">
+          <path d={PATH_1} fill="currentColor" />
+          <path d={PATH_2} fill="currentColor" />
+        </g>
+      </svg>
+
+      {/* Tooltip */}
+      <AnimatePresence>
+        {isHovered && (
+          <motion.span
+            className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-dark text-white text-xs md:text-sm rounded-lg whitespace-nowrap hidden md:block"
+            initial={{ opacity: 0, y: 5, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: 5, x: '-50%' }}
+            transition={{ duration: 0.15 }}
+          >
+            Refresh Feed
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  );
+};
+
+export default FloatingRefreshButton;

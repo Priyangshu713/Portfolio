@@ -5,11 +5,35 @@ import { ExternalLink, Github, Zap, Star, ChevronLeft, ChevronRight, Flame, Book
 import { Link } from 'react-router-dom';
 import { Project } from '../types';
 import { getVisibleProjects } from '../lib/projectStorage';
+import { projects as fallbackProjects } from '../data/projects';
 import ThanosText from './ThanosText';
+import ScrollSqueeze from './ScrollSqueeze';
 
 interface ProjectsProps {
   isMusicPlaying?: boolean;
 }
+
+const areProjectsEqual = (a: Project[], b: Project[]) => {
+  if (a.length !== b.length) return false;
+  const sortById = (x: Project, y: Project) => x.id - y.id;
+  const sortedA = [...a].sort(sortById);
+  const sortedB = [...b].sort(sortById);
+  
+  return sortedA.every((projA, idx) => {
+    const projB = sortedB[idx];
+    return projB &&
+      projA.id === projB.id &&
+      projA.title === projB.title &&
+      projA.description === projB.description &&
+      projA.image === projB.image &&
+      projA.link === projB.link &&
+      projA.github === projB.github &&
+      projA.impact === projB.impact &&
+      projA.featured === projB.featured &&
+      projA.caseStudySlug === projB.caseStudySlug &&
+      projA.badge === projB.badge;
+  });
+};
 
 const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
   const [ref, inView] = useInView({
@@ -22,16 +46,48 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
     threshold: 0.5,
   });
 
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    if (inView) {
+      const timer = setTimeout(() => {
+        setHasAnimated(true);
+      }, 1000); // 1 second covers the stagger child entrance animations
+      return () => clearTimeout(timer);
+    }
+  }, [inView, refreshKey]);
+
   const [activeProject, setActiveProject] = useState<number | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<Project[]>(fallbackProjects);
 
   // Load projects from storage
+  const loadProjects = async () => {
+    const data = await getVisibleProjects();
+    if (data && data.length > 0) {
+      setProjects(prev => {
+        if (areProjectsEqual(prev, data)) {
+          return prev;
+        }
+        return data;
+      });
+    }
+  };
+
   useEffect(() => {
-    const load = async () => {
-      const data = await getVisibleProjects();
-      setProjects(data);
+    loadProjects();
+  }, []);
+
+  // Listen to global app-refresh event to hot-reload database data and replay transitions
+  useEffect(() => {
+    const handleRefresh = async () => {
+      setHasAnimated(false);
+      await loadProjects();
+      setFrontIndex(0);
+      setRefreshKey(prev => prev + 1);
     };
-    load();
+    window.addEventListener('app-refresh', handleRefresh);
+    return () => window.removeEventListener('app-refresh', handleRefresh);
   }, []);
 
   // Bubble "Featured" projects strictly to the top.
@@ -159,34 +215,38 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-100 rounded-full translate-y-1/2 -translate-x-1/2 opacity-20 blur-3xl"></div>
 
       <motion.div
+        key={refreshKey}
         ref={ref}
         variants={containerVariants}
-        initial="hidden"
+        initial={hasAnimated ? "visible" : "hidden"}
         animate={inView ? "visible" : "hidden"}
         className="relative z-10 max-w-6xl mx-auto px-4"
       >
-        <motion.h2
-          ref={titleRef}
-          variants={itemVariants}
-          className={`section-title text-3xl md:text-4xl ${titleInView ? 'animate-underline' : ''}`}
-        >
-          <ThanosText
-            normalText="Proof, Not Promises"
-            funText="Don't Take My Word For It... 👀"
-            isFunMode={isMusicPlaying}
-          />
-        </motion.h2>
+        <ScrollSqueeze>
+          <motion.h2
+            ref={titleRef}
+            variants={itemVariants}
+            className={`section-title text-3xl md:text-4xl ${titleInView ? 'animate-underline' : ''}`}
+          >
+            <ThanosText
+              normalText="Proof, Not Promises"
+              funText="Don't Take My Word For It... 👀"
+              isFunMode={isMusicPlaying}
+            />
+          </motion.h2>
 
-        <motion.p variants={itemVariants} className="text-gray-700 max-w-3xl mb-8 md:mb-12 text-sm md:text-base">
-          <ThanosText
-            normalText="Words are easy. RESULTS are hard. Here are REAL projects I've built — each solving a REAL problem. Click any to see the code, the approach, and the IMPACT created."
-            funText="Alright, I've talked the talk — now let me SHOW you! 🚀 Click on any project below and see for yourself. These aren't just assignments — they're solutions that actually WORK. Your move, recruiter! 🎮"
-            isFunMode={isMusicPlaying}
-          />
-        </motion.p>
+          <motion.p variants={itemVariants} className="text-gray-700 max-w-3xl mb-8 md:mb-12 text-sm md:text-base">
+            <ThanosText
+              normalText="Words are easy. RESULTS are hard. Here are REAL projects I've built — each solving a REAL problem. Click any to see the code, the approach, and the IMPACT created."
+              funText="Alright, I've talked the talk — now let me SHOW you! 🚀 Click on any project below and see for yourself. These aren't just assignments — they're solutions that actually WORK. Your move, recruiter! 🎮"
+              isFunMode={isMusicPlaying}
+            />
+          </motion.p>
+        </ScrollSqueeze>
 
         {/* Card Stack Container */}
-        <motion.div variants={itemVariants} className="relative">
+        <ScrollSqueeze>
+          <motion.div variants={itemVariants} className="relative">
           {/* Card Stack - Mobile View */}
           <div className="md:hidden relative h-[520px] flex items-center justify-center">
             {/* Navigation Arrows */}
@@ -481,6 +541,7 @@ const Projects: React.FC<ProjectsProps> = ({ isMusicPlaying = false }) => {
             ))}
           </div>
         </motion.div>
+      </ScrollSqueeze>
 
         {/* Project Modal - same as before */}
         <AnimatePresence>

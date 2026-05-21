@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion'
 import { Download, ChevronDown, X, AlertTriangle, BarChart, Target, Globe, Zap, Activity, Fingerprint, Code, Users, Server, Smartphone, BarChart3, BookOpen, Database, ArrowRight } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 import ThanosText from './ThanosText';
-import { AudioFrequencyData } from './MusicButton';
+import { AudioFrequencyData, audioFrequencyDispatcher } from '../utils/audioDispatcher';
 import { fireConfetti } from '../utils/confetti';
 import { getSetting } from '../lib/settingsStorage';
 import { getStats, incrementLiveCounter, HeroStat } from '../lib/statStorage';
@@ -36,7 +36,6 @@ const AnimatedCounter: React.FC<{ value: number; suffix?: string; duration?: num
 
 interface HeroProps {
   isMusicPlaying?: boolean;
-  audioFrequency?: AudioFrequencyData;
 }
 
 interface Particle {
@@ -52,9 +51,11 @@ interface Particle {
 }
 
 const Hero: React.FC<HeroProps> = ({
-  isMusicPlaying = false,
-  audioFrequency = { bass: 0, mid: 0, high: 0, average: 0 }
+  isMusicPlaying = false
 }) => {
+  const [audioFrequency, setAudioFrequency] = useState<AudioFrequencyData>({
+    bass: 0, mid: 0, high: 0, average: 0
+  });
   const mobilePerf = useMobileOptimizations();
   const containerRef = useRef<HTMLDivElement>(null);
   const [particles, setParticles] = useState<Particle[]>([]);
@@ -84,6 +85,18 @@ const Hero: React.FC<HeroProps> = ({
     
     return () => observer.disconnect();
   }, []);
+
+  // Localized subscription for high-frequency audio visualizer data
+  useEffect(() => {
+    if (!isMusicPlaying) {
+      setAudioFrequency({ bass: 0, mid: 0, high: 0, average: 0 });
+      return;
+    }
+
+    return audioFrequencyDispatcher.subscribe((data) => {
+      setAudioFrequency(data);
+    });
+  }, [isMusicPlaying]);
 
   useEffect(() => {
     getSetting('resume_url').then(url => {

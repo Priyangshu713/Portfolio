@@ -65,33 +65,73 @@ const fetchSettingsDirect = async (): Promise<Record<string, string>> => {
     }
 };
 
+const SETTINGS_CACHE_KEY = 'portfolio_settings_cache';
+const CACHE_EXPIRY_MS = 15 * 60 * 1000; // 15 minutes
+
+interface CachedSettings {
+    data: Record<string, string>;
+    timestamp: number;
+}
+
 export const getAllSettings = async (): Promise<Record<string, string>> => {
+    // 1. Try to load from localStorage cache first
     try {
-        const { data, error } = await supabase
-            .from('portfolio_settings')
-            .select('*');
-
-        if (error) {
-            console.error('Error fetching all settings:', error);
+        const cached = localStorage.getItem(SETTINGS_CACHE_KEY);
+        if (cached) {
+            const parsed: CachedSettings = JSON.parse(cached);
+            if (parsed && parsed.timestamp && Date.now() - parsed.timestamp < CACHE_EXPIRY_MS) {
+                return parsed.data;
+            }
         }
-
-        const settingsDict: Record<string, string> = {};
-        if (data && data.length > 0) {
-            data.forEach((row: Setting) => {
-                settingsDict[row.key] = row.value;
-            });
-            return settingsDict;
-        }
-
-        // Supabase client returned empty — likely RLS blocking anonymous reads in incognito.
-        // Fall back to direct REST API call with explicit anon key authorization.
-        console.warn('[Theme] Supabase client returned empty settings, trying direct REST fallback...');
-        return await fetchSettingsDirect();
     } catch (e) {
-        console.warn('Network error fetching settings:', e);
-        // Try direct REST as final fallback
-        return await fetchSettingsDirect();
+        console.warn('[Theme Settings Cache] Failed to read settings cache:', e);
     }
+
+    const fetchFromSource = async (): Promise<Record<string, string>> => {
+        try {
+            const { data, error } = await supabase
+                .from('portfolio_settings')
+                .select('*');
+
+            if (error) {
+                console.error('Error fetching all settings:', error);
+            }
+
+            const settingsDict: Record<string, string> = {};
+            if (data && data.length > 0) {
+                data.forEach((row: Setting) => {
+                    settingsDict[row.key] = row.value;
+                });
+                return settingsDict;
+            }
+
+            // Supabase client returned empty — likely RLS blocking anonymous reads in incognito.
+            // Fall back to direct REST API call with explicit anon key authorization.
+            console.warn('[Theme] Supabase client returned empty settings, trying direct REST fallback...');
+            return await fetchSettingsDirect();
+        } catch (e) {
+            console.warn('Network error fetching settings:', e);
+            // Try direct REST as final fallback
+            return await fetchSettingsDirect();
+        }
+    };
+
+    const settings = await fetchFromSource();
+    
+    // 2. Populate cache on success
+    if (Object.keys(settings).length > 0) {
+        try {
+            const cachePayload: CachedSettings = {
+                data: settings,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(cachePayload));
+        } catch (e) {
+            console.warn('[Theme Settings Cache] Failed to write settings cache:', e);
+        }
+    }
+
+    return settings;
 };
 
 export const setSetting = async (key: string, value: string): Promise<boolean> => {
@@ -101,6 +141,14 @@ export const setSetting = async (key: string, value: string): Promise<boolean> =
             .upsert({ key, value }, { onConflict: 'key' });
 
         if (error) throw error;
+
+        // Invalidate settings cache on successful write
+        try {
+            localStorage.removeItem(SETTINGS_CACHE_KEY);
+        } catch (e) {
+            console.warn('[Theme Settings Cache] Failed to clear settings cache:', e);
+        }
+
         return true;
     } catch (e) {
         console.error(`Error saving setting ${key}:`, e);
@@ -117,6 +165,14 @@ export const updateMultipleSettings = async (settings: Record<string, string>): 
             .upsert(updates, { onConflict: 'key' });
 
         if (error) throw error;
+
+        // Invalidate settings cache on successful write
+        try {
+            localStorage.removeItem(SETTINGS_CACHE_KEY);
+        } catch (e) {
+            console.warn('[Theme Settings Cache] Failed to clear settings cache:', e);
+        }
+
         return true;
     } catch (e) {
         console.error('Error updating multiple settings:', e);

@@ -118,16 +118,25 @@ const CertificateModal = ({ imageUrl, onClose }: { imageUrl: string; onClose: ()
   const [previewFailed, setPreviewFailed] = React.useState(false);
   const [hasError, setHasError] = React.useState(false);
   const [revealProgress, setRevealProgress] = React.useState(0);
+  const [naturalWidth, setNaturalWidth] = React.useState<number | null>(null);
+  const [naturalHeight, setNaturalHeight] = React.useState<number | null>(null);
 
   const isPending = imageUrl === 'pending';
   const previewSrc = previewFailed ? undefined : imageAsset.preview;
-  const frameStyle: React.CSSProperties = imageAsset.width && imageAsset.height
+
+  const activeWidth = imageAsset.width || naturalWidth;
+  const activeHeight = imageAsset.height || naturalHeight;
+
+  const frameStyle: React.CSSProperties = activeWidth && activeHeight
     ? {
-      aspectRatio: `${imageAsset.width} / ${imageAsset.height}`,
-      maxWidth: `min(100%, ${(80 * imageAsset.width / imageAsset.height).toFixed(2)}vh)`,
+      aspectRatio: `${activeWidth} / ${activeHeight}`,
+      maxWidth: `min(100%, ${(80 * activeWidth / activeHeight).toFixed(2)}vh)`,
       width: '100%',
     }
-    : { minHeight: previewSrc ? '220px' : '320px' };
+    : {
+      minHeight: previewSrc ? '220px' : '320px',
+      width: '100%',
+    };
 
   // Reset state when image source changes
   React.useEffect(() => {
@@ -136,6 +145,8 @@ const CertificateModal = ({ imageUrl, onClose }: { imageUrl: string; onClose: ()
     setPreviewFailed(false);
     setHasError(false);
     setRevealProgress(0);
+    setNaturalWidth(null);
+    setNaturalHeight(null);
   }, [imageAsset.src]);
 
   // Escape key handler (fix #3)
@@ -323,7 +334,11 @@ const CertificateModal = ({ imageUrl, onClose }: { imageUrl: string; onClose: ()
                 alt="Certificate"
                 loading="eager"
                 decoding="async"
-                onLoad={() => setIsLoaded(true)}
+                onLoad={(e) => {
+                  setNaturalWidth(e.currentTarget.naturalWidth);
+                  setNaturalHeight(e.currentTarget.naturalHeight);
+                  setIsLoaded(true);
+                }}
                 onError={() => {
                   if (displaySrc !== imageUrl) {
                     setDisplaySrc(imageUrl);

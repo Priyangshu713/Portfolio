@@ -1,15 +1,19 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { Analytics } from '@vercel/analytics/react';
 import LoadingScreen from './components/LoadingScreen';
 import CustomCursor from './components/CustomCursor';
 import PageLoader from './components/PageLoader';
 import ProtectedRoute from './components/admin/ProtectedRoute';
-import { AudioFrequencyData } from './components/MusicButton';
 import { logPageVisit } from './lib/resumeTracking';
 import HomePage from './pages/HomePage';
+import MusicButton from './components/MusicButton';
+import { RecruiterModeProvider, useRecruiterMode } from './components/RecruiterModeContext';
+import RefreshLoader from './components/RefreshLoader';
+import FloatingRefreshButton from './components/FloatingRefreshButton';
+
 
 // Lazy loaded components
 const ArticlePage = lazy(() => import('./pages/ArticlePage'));
@@ -44,13 +48,15 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Google Analytics Measurement ID
 const GA_MEASUREMENT_ID = 'G-ZTPY7LVG8S';
-
-function App() {
+function AppContent() {
   const [loading, setLoading] = useState(true);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
-  const [audioFrequency, setAudioFrequency] = useState<AudioFrequencyData>({
-    bass: 0, mid: 0, high: 0, average: 0
-  });
+  const location = useLocation();
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   // Loading is now managed entirely by LoadingScreen's animation lifecycle.
   // It calls handleLoadingComplete when name reveal + exit animations finish.
@@ -143,7 +149,6 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
       <div className="relative">
         {/* Loading overlay — AnimatePresence enables smooth exit animation */}
         <AnimatePresence>
@@ -163,9 +168,7 @@ function App() {
                 element={
                   <HomePage
                     isMusicPlaying={isMusicPlaying}
-                    audioFrequency={audioFrequency}
                     setIsMusicPlaying={setIsMusicPlaying}
-                    setAudioFrequency={setAudioFrequency}
                   />
                 }
               />
@@ -235,11 +238,35 @@ function App() {
             </Routes>
           </Suspense>
         </div>
+
+        {/* Render custom pull-to-refresh loader and floating desktop refresh button if not on admin route and not loading */}
+        {!location.pathname.startsWith('/admin') && !loading && (
+          <>
+            <RefreshLoader />
+            <FloatingRefreshButton />
+          </>
+        )}
+
+        {/* Render MusicButton if not on admin route and not in recruiter mode */}
+        {!location.pathname.startsWith('/admin') && !useRecruiterMode().isRecruiterMode && !loading && (
+          <MusicButton onMusicStateChange={setIsMusicPlaying} />
+        )}
+
         {/* Vercel Analytics - automatically tracks page views */}
         <Analytics />
       </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <RecruiterModeProvider>
+        <AppContent />
+      </RecruiterModeProvider>
     </BrowserRouter>
   );
 }
+
 
 export default App;

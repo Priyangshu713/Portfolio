@@ -3,25 +3,55 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Clock, ChevronLeft, ChevronRight, BookOpen, Sparkles, ArrowRight } from 'lucide-react';
-import { blogCategories } from '../data/blogs';
+import { blogCategories, blogs as fallbackBlogs } from '../data/blogs';
 import { getVisibleBlogs } from '../lib/storage';
 import { Blog } from '../types';
 import ThanosText from './ThanosText';
+import ScrollSqueeze from './ScrollSqueeze';
 
 interface BlogsProps {
     isMusicPlaying?: boolean;
 }
 
+const areBlogsEqual = (a: Blog[], b: Blog[]) => {
+  if (a.length !== b.length) return false;
+  const sortById = (x: Blog, y: Blog) => x.id - y.id;
+  const sortedA = [...a].sort(sortById);
+  const sortedB = [...b].sort(sortById);
+  
+  return sortedA.every((blogA, idx) => {
+    const blogB = sortedB[idx];
+    return blogB &&
+      blogA.id === blogB.id &&
+      blogA.title === blogB.title &&
+      blogA.excerpt === blogB.excerpt &&
+      blogA.coverImage === blogB.coverImage &&
+      blogA.category === blogB.category &&
+      blogA.featured === blogB.featured &&
+      blogA.readTime === blogB.readTime &&
+      blogA.externalUrl === blogB.externalUrl;
+  });
+};
+
 const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
     const navigate = useNavigate();
-    const [blogs, setBlogs] = useState<Blog[]>([]);
+    const [blogs, setBlogs] = useState<Blog[]>(fallbackBlogs);
+    const [refreshKey, setRefreshKey] = useState(0);
 
     // Fetch only visible blogs from storage
+    const fetchBlogs = async () => {
+        const data = await getVisibleBlogs();
+        if (data && data.length > 0) {
+            setBlogs(prev => {
+                if (areBlogsEqual(prev, data)) {
+                    return prev;
+                }
+                return data;
+            });
+        }
+    };
+
     useEffect(() => {
-        const fetchBlogs = async () => {
-            const data = await getVisibleBlogs();
-            setBlogs(data);
-        };
         fetchBlogs();
     }, []);
 
@@ -34,6 +64,29 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
         triggerOnce: true,
         threshold: 0.5,
     });
+
+    const [hasAnimated, setHasAnimated] = useState(false);
+
+    useEffect(() => {
+        if (inView) {
+            const timer = setTimeout(() => {
+                setHasAnimated(true);
+            }, 1000); // 1 second covers the stagger entrance animations
+            return () => clearTimeout(timer);
+        }
+    }, [inView, refreshKey]);
+
+    // Listen to global app-refresh event to hot-reload database data and replay transitions
+    useEffect(() => {
+        const handleRefresh = async () => {
+            setHasAnimated(false);
+            await fetchBlogs();
+            setFrontIndex(0);
+            setRefreshKey(prev => prev + 1);
+        };
+        window.addEventListener('app-refresh', handleRefresh);
+        return () => window.removeEventListener('app-refresh', handleRefresh);
+    }, []);
 
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [frontIndex, setFrontIndex] = useState(0);
@@ -209,39 +262,43 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-primary-50/20 to-transparent rounded-full opacity-50"></div>
 
             <motion.div
+                key={refreshKey}
                 ref={ref}
                 variants={containerVariants}
-                initial="hidden"
+                initial={hasAnimated ? "visible" : "hidden"}
                 animate={inView ? "visible" : "hidden"}
                 className="relative z-10 max-w-6xl mx-auto px-4"
             >
                 {/* Section Header */}
-                <motion.div variants={itemVariants} className="text-center mb-12 md:mb-16">
-                    <motion.h2
-                        ref={titleRef}
-                        className={`section-title text-3xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 relative inline-block ${titleInView ? 'animate-underline' : ''}`}
-                    >
-                        <ThanosText
-                            normalText="Blogs & Articles"
-                            funText="My Brain Dumps 🧠✨"
-                            isFunMode={isMusicPlaying}
-                        />
-                    </motion.h2>
+                <ScrollSqueeze>
+                    <motion.div variants={itemVariants} className="text-center mb-12 md:mb-16">
+                        <motion.h2
+                            ref={titleRef}
+                            className={`section-title text-3xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 relative inline-block ${titleInView ? 'animate-underline' : ''}`}
+                        >
+                            <ThanosText
+                                normalText="Blogs & Articles"
+                                funText="My Brain Dumps 🧠✨"
+                                isFunMode={isMusicPlaying}
+                            />
+                        </motion.h2>
 
-                    <motion.p
-                        variants={itemVariants}
-                        className="text-gray-600 max-w-2xl mx-auto text-base md:text-lg leading-relaxed"
-                    >
-                        <ThanosText
-                            normalText="Sharing insights, tutorials, and thoughts on technology, data science, and everything in between."
-                            funText="Warning: Reading my blogs may cause sudden bursts of knowledge! 📚 I write about tech stuff that actually makes sense. 🚀"
-                            isFunMode={isMusicPlaying}
-                        />
-                    </motion.p>
-                </motion.div>
+                        <motion.p
+                            variants={itemVariants}
+                            className="text-gray-600 max-w-2xl mx-auto text-base md:text-lg leading-relaxed"
+                        >
+                            <ThanosText
+                                normalText="Sharing insights, tutorials, and thoughts on technology, data science, and everything in between."
+                                funText="Warning: Reading my blogs may cause sudden bursts of knowledge! 📚 I write about tech stuff that actually makes sense. 🚀"
+                                isFunMode={isMusicPlaying}
+                            />
+                        </motion.p>
+                    </motion.div>
+                </ScrollSqueeze>
 
                 {/* Category Filter */}
-                <motion.div variants={itemVariants} className="mb-10 md:mb-14">
+                <ScrollSqueeze>
+                    <motion.div variants={itemVariants} className="mb-10 md:mb-14">
                     <div className="flex flex-nowrap md:flex-wrap md:justify-center gap-2 md:gap-3 overflow-x-auto pb-3 -mx-2 px-2 scrollbar-hide">
                         {blogCategories.map((category, index) => (
                             <motion.button
@@ -270,9 +327,11 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
                         ))}
                     </div>
                 </motion.div>
+            </ScrollSqueeze>
 
                 {/* Blog Cards */}
-                <motion.div variants={itemVariants}>
+                <ScrollSqueeze>
+                    <motion.div variants={itemVariants}>
                     {filteredBlogs.length > 0 ? (
                         <>
                             {/* Mobile View - Card Stack */}
@@ -577,6 +636,7 @@ const Blogs: React.FC<BlogsProps> = ({ isMusicPlaying = false }) => {
                         </motion.div>
                     )}
                 </motion.div>
+            </ScrollSqueeze>
             </motion.div>
         </section>
     );

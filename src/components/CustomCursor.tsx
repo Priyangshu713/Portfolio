@@ -41,8 +41,30 @@ const CustomCursor: React.FC = () => {
     const handleMouseUp = () => setIsClicking(false);
     const handleMouseLeave = () => setIsVisible(false);
     const handleMouseEnter = () => setIsVisible(true);
-    const handleLinkHover = () => setIsHovering(true);
-    const handleLinkLeave = () => setIsHovering(false);
+
+    // Event delegation for present and future interactive elements
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target) return;
+      
+      const interactive = target.closest('a, button, input, textarea, select, [role="button"], label');
+      if (interactive) {
+        setIsHovering(true);
+      }
+    };
+
+    const handleMouseOut = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target) return;
+
+      const interactive = target.closest('a, button, input, textarea, select, [role="button"], label');
+      if (interactive) {
+        const relatedTarget = e.relatedTarget as HTMLElement;
+        if (!relatedTarget || !relatedTarget.closest('a, button, input, textarea, select, [role="button"], label')) {
+          setIsHovering(false);
+        }
+      }
+    };
 
     window.addEventListener('mousemove', moveCursor, { passive: true });
     window.addEventListener('mousedown', handleMouseDown, { passive: true });
@@ -50,12 +72,8 @@ const CustomCursor: React.FC = () => {
     window.addEventListener('wheel', handleScroll, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave, { passive: true });
     document.addEventListener('mouseenter', handleMouseEnter, { passive: true });
-
-    const interactiveElements = document.querySelectorAll('a, button, input, textarea, select, [role="button"], label');
-    interactiveElements.forEach((el) => {
-      el.addEventListener('mouseenter', handleLinkHover, { passive: true });
-      el.addEventListener('mouseleave', handleLinkLeave, { passive: true });
-    });
+    window.addEventListener('mouseover', handleMouseOver, { passive: true });
+    window.addEventListener('mouseout', handleMouseOut, { passive: true });
 
     return () => {
       window.removeEventListener('mousemove', moveCursor);
@@ -64,11 +82,8 @@ const CustomCursor: React.FC = () => {
       window.removeEventListener('wheel', handleScroll);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
-
-      interactiveElements.forEach((el) => {
-        el.removeEventListener('mouseenter', handleLinkHover);
-        el.removeEventListener('mouseleave', handleLinkLeave);
-      });
+      window.removeEventListener('mouseover', handleMouseOver);
+      window.removeEventListener('mouseout', handleMouseOut);
 
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);

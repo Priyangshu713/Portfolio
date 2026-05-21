@@ -11,13 +11,12 @@ import Testimonials from '../components/Testimonials';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 import CustomCursor from '../components/CustomCursor';
-import MusicButton, { AudioFrequencyData } from '../components/MusicButton';
 import SectionDivider from '../components/SectionDivider';
 import GlitchTransition from '../components/GlitchTransition';
 
 import RecruiterSnapshot from '../components/RecruiterSnapshot';
 import RecruiterGateOverlay from '../components/RecruiterGateOverlay';
-import { RecruiterModeProvider, useRecruiterMode } from '../components/RecruiterModeContext';
+import { useRecruiterMode } from '../components/RecruiterModeContext';
 import { useScrollAnimations } from '../hooks/useScrollAnimations';
 
 // Memoize heavy sections to prevent re-renders on audio frequency updates
@@ -35,17 +34,13 @@ const MemoizedFooter = memo(Footer);
 
 interface HomePageProps {
     isMusicPlaying: boolean;
-    audioFrequency: AudioFrequencyData;
     setIsMusicPlaying: React.Dispatch<React.SetStateAction<boolean>>;
-    setAudioFrequency: React.Dispatch<React.SetStateAction<AudioFrequencyData>>;
 }
 
 /** Inner component that can use the RecruiterMode context */
 const HomePageContent: React.FC<HomePageProps> = ({
     isMusicPlaying,
-    audioFrequency,
-    setIsMusicPlaying,
-    setAudioFrequency
+    setIsMusicPlaying
 }) => {
     // Use generic scroll animations hook (IntersectionObserver)
     // This replaces the expensive scroll event listener
@@ -95,7 +90,7 @@ const HomePageContent: React.FC<HomePageProps> = ({
                         transition={{ duration: 0.3 }}
                     >
                         {/* Hero needs high-frequency updates, so we don't memoize it */}
-                        <Hero isMusicPlaying={isMusicPlaying} audioFrequency={audioFrequency} />
+                        <Hero isMusicPlaying={isMusicPlaying} />
                         {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('wave')} fromColor="#ffffff" toColor="#f9fafb" />}
                         <MemoizedAbout isMusicPlaying={isMusicPlaying} />
                         {dividerStyle !== 'none' && <SectionDivider variant={dividerVariant('curve')} fromColor="#f9fafb" toColor="#ffffff" />}
@@ -114,23 +109,14 @@ const HomePageContent: React.FC<HomePageProps> = ({
                 )}
             </AnimatePresence>
             <MemoizedFooter />
-            {!isRecruiterMode && (
-                <MusicButton
-                    onMusicStateChange={setIsMusicPlaying}
-                    onFrequencyUpdate={setAudioFrequency}
-                />
-            )}
         </>
     );
 };
 
-/** Wrapper that provides the RecruiterMode context */
+/** Wrapper for HomePage */
 const HomePage: React.FC<HomePageProps> = (props) => {
-    return (
-        <RecruiterModeProvider>
-            <HomePageContent {...props} />
-        </RecruiterModeProvider>
-    );
+    return <HomePageContent {...props} />;
 };
+
 
 export default HomePage;
