@@ -4,7 +4,7 @@ import { getStorage } from "firebase/storage";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAoCBJeCumxtGFi8W-A_nMGjKZG9pj0XXc",
+    apiKey: ".....................................",
     authDomain: "blogs-portfolio.firebaseapp.com",
     projectId: "blogs-portfolio",
     storageBucket: "blogs-portfolio.firebasestorage.app",
